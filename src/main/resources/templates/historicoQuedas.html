@@ -2,8 +2,10 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="pt">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Quedas - Testador</title>
-    <link rel="stylesheet" type="text/css" th:href="@{/style.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/topbar.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/estilo.css}">
     <link rel="stylesheet" type="text/css" th:href="@{/css/historicoQuedas.css}">
     <script th:src="@{/javascript.js}"></script>
     <script th:src="@{/fragmentosjs/popup.js}"></script>
@@ -11,16 +13,15 @@
     <script th:src="@{/fragmentosjs/acompanhamento.js}"></script>
 
     <link rel="icon" type="image/x-icon" href="/imagens/favicon.ico">
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap"
-          rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body>
 
 <main>
-    <div th:replace="~{fragmentos/header :: header}"></div>
+    <div th:replace="~{fragmentos/header :: header(info='quedas')}"></div>
     <div th:replace="~{fragmentos/popup :: modalForm()}"></div>
-
-    <img th:src="@{\info.png}" alt="info" class="infoBtn" onclick="showInfo('quedas')">
 
     <div class="flexContainer">
         <div id="nagmap" class="flexItem" style="display:none;">
@@ -105,8 +106,8 @@
                 <tbody>
                 <tr th:each="queda : ${quedas}" class="linha">
                     <td class="nomeCidade" th:if="${queda.cidade != null}">
-                        <div style="display: flex; align-items: center;">
-                            <div style="display: grid; align-items: center; float:left;">
+                        <div class="celula-nome">
+                            <div class="icones-quedas">
                                     <span class="trigger-grafico" th:attr="data-cidade=${queda.cidade.smokeID}, data-id=${queda.id}"
                                         onmouseover="getGraficoSmoke(this)">
                                 📈
@@ -118,7 +119,7 @@
                                      <span class="trigger-grafico" th:text="${queda.isNaoFecharGlpi() ? '🔒':'🔓'}" id="cadeado"></span>
                                 </div>
                             </div>
-                            <div id="graficoSmoke2" style="margin:auto;">
+                            <div id="graficoSmoke2">
                                 <a th:class="${queda.cidade.nome.length() > 20 ? 'nomeGrande' : ''}"
                                    target="_blank"
                                    th:href="@{/unidade/{nome}(nome=${queda.cidade.nome})}"
@@ -189,7 +190,7 @@
 
                     <!-- Fora com chamado -->
                     <td th:if="${!#strings.isEmpty(queda.chamado) && queda.tempoFora.toSeconds() == 0}" class="controleGLPI">
-                        <button type="submit" style="background-color: #e10000;"
+                        <button type="submit" class="btn-fechar"
                                 th:attr="data-id=${queda.id},
                                 data-endpoint='/fecharChamado',
                                 data-acao='Fechamento de chamado'"
@@ -232,10 +233,10 @@
                     </td>
                     <!-- Queda Resolvida -->
                     <td th:if="${queda.tempoFora.toSeconds() > 0}">
-                        <button onclick="abrirAcompanhamento(this)"
+                        <button class="btn-acompanhar" onclick="abrirAcompanhamento(this)"
                                 th:attr="data-id=${queda.id}"
                                 th:if="${!#strings.isEmpty(queda.chamado)}"
-                        style="background-color: #0d8156;">
+                        >
                             <img class="btnGLPI" th:src="@{\imagens\comment.png}" alt="Acompanhamento">
                         </button>
                         <small th:if="${#strings.isEmpty(queda.chamado)}">_</small>
@@ -251,16 +252,6 @@
         const quedas = /*[[${quedas}]]*/ null;
     </script>
     <script th:src="@{/historicoQuedas.js}"></script>
-    <script>
-        window.addEventListener('load', () => {
-            if (isToday()) {
-                const evntSrc = new EventSource("/novas_quedas");
-                evntSrc.onmessage = (event) => {
-                    processaNovasQuedas(event)
-                };
-            }
-        })
-    </script>
 </main>
 </body>
 </html>

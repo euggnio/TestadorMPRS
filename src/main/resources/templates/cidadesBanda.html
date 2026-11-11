@@ -2,188 +2,153 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="pt">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Testador - Banda</title>
-    <link rel="stylesheet" type="text/css" th:href="@{/style.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/topbar.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/estilo.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/banda.css}">
     <script th:src="@{/javascript.js}"></script>
     <script th:src="@{/fragmentosjs/info.js}"></script>
     <script th:src="@{/fragmentosjs/cidadesBanda.js}"></script>
+    <script th:src="@{/fragmentosjs/banda.js}"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="icon" type="image/x-icon" href="/imagens/favicon.ico">
 </head>
 <body>
 
-<div th:replace="~{fragmentos/header :: header}"></div>
-<img th:src="@{\info.png}" alt="info" class="infoBtn" onclick="showInfo('banda')">
+<div th:replace="~{fragmentos/header :: header(info='banda')}"></div>
 
-<main>
-    <div class="searcher">
-        <div>
-            <button id="buttonLigar" class="statusTeste" th:attr="onclick='iniciarTeste()'"  >
+<main class="page">
+
+    <section class="stats"
+             th:with="ok=${#lists.size(cidades.?[checkTesteBanda])},
+                       falha=${#lists.size(cidades.?[!checkTesteBanda and !config.bloquearTesteBanda])},
+                       bloqueadas=${#lists.size(cidades.?[config.bloquearTesteBanda])}">
+        <div class="stat stat-ok">
+            <span class="stat-num" th:text="${ok}">0</span>
+            <span class="stat-label">OK</span>
+        </div>
+        <div class="stat stat-bad">
+            <span class="stat-num" th:text="${falha}">0</span>
+            <span class="stat-label">Falha</span>
+        </div>
+        <div class="stat stat-mute">
+            <span class="stat-num" th:text="${bloqueadas}">0</span>
+            <span class="stat-label">Bloqueadas</span>
+        </div>
+    </section>
+
+    <section class="live" id="live">
+        <div class="live-pacotes" id="redePacotes"></div>
+        <div class="live-main">
+            <span class="live-label">Agora</span>
+            <span class="live-city" id="cidadeAtual">Nenhuma unidade em teste</span>
+            <span class="live-vel" id="velocidadeAtual"></span>
+            <span class="live-status" id="statusAtual">PARADO</span>
+        </div>
+        <div class="live-actions">
+            <span id="rodando"></span>
+            <button id="buttonLigar" class="btn-primary" th:attr="onclick='iniciarTeste()'">
                 <span id="statusTeste">Iniciar teste</span>
             </button>
-            <button th:attr="onclick='mostrarHistorico()'" >
+            <button th:attr="onclick='mostrarHistorico()'">
                 <span>Histórico</span>
             </button>
-            <button   >
-                <span onclick="
-            if(document.getElementById('search').value === 'NÃO OK'){
-                document.getElementById('search').value = 'OK'
-            }else{
-                document.getElementById('search').value = 'NÃO OK'
-            }
-             ; filterTable();"> Filtrar</span>
-            </button>
-
         </div>
-        <span style="font-size: larger">🔍︎</span>
-        <input type="text" id="search" placeholder="Digite nome da cidade para filtrar..." onkeyup="filterTable()">
-        <div class="stats-card">
-            <div class="stats-card-inner">
-                <div class="stat-item stat-ok">
-                    <span class="stat-value" th:text="${#lists.size(cidades.?[checkTesteBanda])}">0</span>
-                    <span class="stat-label">OK</span>
-                </div>
-                <div class="stat-divider"></div>
-                <div class="stat-item stat-naook">
-                    <span class="stat-value" th:text="${#lists.size(cidades.?[!checkTesteBanda])}">0</span>
-                    <span class="stat-label">NÃO OK</span>
-                </div>
-            </div>
-            <span class="stats-card-title">Testes</span>
+    </section>
+
+    <div class="tools">
+        <div class="seg">
+            <button class="seg-btn active" type="button" data-seg="all">Todos</button>
+            <button class="seg-btn" type="button" data-seg="ok">OK</button>
+            <button class="seg-btn" type="button" data-seg="bad">Não OK</button>
+        </div>
+        <div class="search">
+            <input type="text" id="search" placeholder="Filtrar por unidade… ( / )"
+                   onkeyup="filterTable()">
         </div>
     </div>
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            document.querySelectorAll(".barra-banda-fundo").forEach(barra => {
-                const textoBanda = barra.dataset.banda;
-                const textoLimite = barra.dataset.limite;
 
-                if (!textoBanda || !textoLimite) {
-                    barra.style.display = "none";
-                    return;
-                }
+    <p class="hint">Desligamento e início demoram alguns segundos para atualizar…</p>
 
-                const rxMatch = textoBanda.match(/RX:\s*([\d.,]+)/i);
-                const txMatch = textoBanda.match(/TX:\s*([\d.,]+)/i);
-
-                const limiteMatch = textoLimite.match(/([\d.,]+)/);
-
-                if (!rxMatch || !txMatch || !limiteMatch) {
-                    barra.style.display = "none";
-                    return;
-                }
-
-                const rx = parseFloat(rxMatch[1].replace(",", "."));
-                const tx = parseFloat(txMatch[1].replace(",", "."));
-                const limite = parseFloat(limiteMatch[1].replace(",", "."));
-
-                if (isNaN(rx) || isNaN(tx) || isNaN(limite) || limite <= 0) {
-                    barra.style.display = "none";
-                    return;
-                }
-
-                // Usa a média entre RX e TX como referência visual
-                const mediaResultados = (rx + tx) / 2;
-
-                // Se passou do limite contratado, trava em 100%
-                const porcentagem = Math.min((mediaResultados / limite) * 100, 100);
-
-                const progresso = barra.querySelector(".barra-banda-progresso");
-                progresso.style.width = porcentagem + "%";
-
-                barra.title =
-                    `RX: ${rx.toFixed(2)} Mbps | ` +
-                    `TX: ${tx.toFixed(2)} Mbps | ` +
-                    `Limite: ${limite.toFixed(0)} Mbps | ` +
-                    `${porcentagem.toFixed(0)}%`;
-            });
-        });
-    </script>
-
-    <br>
-    <span style="font-size: small">Desligamento e início demoram alguns segundos para atualizar...</span>
-    <table class="city" id="dataTable">
-        <thead>
-        <tr id="@END">
-            <th class="dadosAtual" id="cidadeAtual">Nome da cidade: ...</th>
-            <th class="dadosAtual" id="velocidadeAtual">Velocidade</th>
-            <th class="dadosAtual" id="statusAtual">PARADO</th>
-            <th class="dadosAtual" th:colspan="3" ><span id="rodando"></span>
-            </th>
-        </tr>
-        <tr>
-            <th>Unidade</th>
-            <th>Velocidade</th>
-            <th>Banda</th>
-            <th>Data</th>
-            <th id="filtro" onclick="
-            if(document.getElementById('search').value === 'NÃO OK'){
-                document.getElementById('search').value = 'OK'
-            }else{
-                document.getElementById('search').value = 'NÃO OK'
-            }
-             ; filterTable();"
-            >Resultado▲</th>
-            <th>Testar</th>
-        </tr>
-        </thead>
-        <tbody>
-        <th:block th:each="cidade : ${cidades}" >
-            <tr th:id="${cidade.nome}" th:class="${cidade.getConfig().bloquearTesteBanda} ? 'linha bloqueado' : 'linha'">
-
-                <td>
-                    <div class="background">
-                        <div class="resultado"
-                             th:each="resultado : ${cidade.getResultados()}"
-                             th:attr="data-resultado=${resultado.getResultado()},
-                               data-velocidade=${cidade.velocidade},
-                               data-dia=${resultado.getDia()}"
-                        >
-                        </div>
-                    </div>
-                    <span class="dado"><a target="_blank" th:href="@{/unidade/{nome}(nome=${cidade.nome})}" th:text="${cidade.nome}">Nome da cidade</a></span>
-                    <span th:if="${cidade.getConfig().testarUDP}" class="limited-badge">
-                        UDP
-                    </span>
-                </td>
-                <td><span class="dado" th:text="${cidade.velocidade}"></span>
-                </td>
-                <td class="td-banda">
-                <span class="dado banda-texto"
-                      th:text="${cidade.getConfig().bloquearTesteBanda ? 'TESTE BLOQUEADO' : cidade.ultimoTesteBanda}">
-                </span>
-                <span th:if="${cidade.getConfig().limitarTesteBanda}" class="limited-badge">
-                    Limitado à velocidade
-                </span>
-
-                    <div class="barra-banda-fundo"
-                         th:if="${!cidade.getConfig().bloquearTesteBanda}"
-                         th:data-banda="${cidade.ultimoTesteBanda}"
-                         th:data-limite="${cidade.velocidade}">
-                        <div class="barra-banda-progresso"></div>
-                    </div>
-                </td>
-
-                <td><span class="dado" th:text="${cidade.dataUltimoTeste}"></span>
-                </td>
-                <td><span id="resultadoTeste" th:if="${!cidade.getConfig().bloquearTesteBanda}" class="dado" th:text="${(cidade.checkTesteBanda) ? 'ULTIMO TESTE OK' : 'ULTIMO TESTE NÃO OK'}"
-                          th:style="'color: ' + ${cidade.checkTesteBanda ? 'GREEN' : 'RED'}"></span>
-                </td>
-                <td>
-                    <button class="ligarTeste "
-                            th:attr="data-cidade=${cidade.nome}"
-                            onclick="iniciarTeste(this.getAttribute('data-cidade'))"
-                    th:disabled="${cidade.getConfig().bloquearTesteBanda}"
-                    >
-                        ▶
-                    </button>
-                </td>
+    <div class="table-wrap">
+        <table id="dataTable">
+            <thead>
+            <tr>
+                <th>Unidade</th>
+                <th>Velocidade</th>
+                <th>Banda</th>
+                <th>Data</th>
+                <th>Resultado</th>
+                <th>Testar</th>
             </tr>
-        </th:block>
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+            <th:block th:each="cidade : ${cidades}">
+                <tr th:id="${cidade.nome}"
+                    th:class="${cidade.getConfig().bloquearTesteBanda} ? 'linha bloqueado' : 'linha'"
+                    th:attr="data-r=${cidade.checkTesteBanda ? 'ok' : 'bad'}">
+
+                    <td>
+                        <div class="background">
+                            <i class="tick"
+                               th:each="resultado : ${cidade.getResultados()}"
+                               th:attr="data-resultado=${resultado.getResultado()},
+                                        data-velocidade=${cidade.velocidade},
+                                        data-dia=${resultado.getDia()},
+                                        data-data=${resultado.getDataFormatada()}"></i>
+                        </div>
+                        <span class="dado">
+                            <a target="_blank" th:href="@{/unidade/{nome}(nome=${cidade.nome})}"
+                               th:text="${cidade.nome}">Nome da cidade</a>
+                        </span>
+                        <span th:if="${cidade.getConfig().testarUDP}" class="badge">UDP</span>
+                    </td>
+
+                    <td>
+                        <span class="dado js-vel" th:text="${cidade.velocidade}"></span>
+                    </td>
+
+                    <td class="td-banda">
+                        <span class="dado banda-texto"
+                              th:text="${cidade.getConfig().bloquearTesteBanda ? 'TESTE BLOQUEADO' : cidade.ultimoTesteBanda}">
+                        </span>
+                        <span th:if="${cidade.getConfig().limitarTesteBanda}" class="badge">Limitado</span>
+                        <div class="js-band"
+                             th:if="${!cidade.getConfig().bloquearTesteBanda}"
+                             th:attr="data-banda=${cidade.ultimoTesteBanda},
+                                      data-limite=${cidade.velocidade}"></div>
+                    </td>
+
+                    <td>
+                        <span class="dado js-data" th:text="${cidade.dataUltimoTeste}"></span>
+                    </td>
+
+                    <td>
+                        <span class="pill js-res"
+                              th:if="${!cidade.getConfig().bloquearTesteBanda}"
+                              th:classappend="${cidade.checkTesteBanda} ? ' ok' : ' bad'"
+                              th:text="${cidade.checkTesteBanda ? 'OK' : 'NÃO OK'}"></span>
+                    </td>
+
+                    <td>
+                        <button class="ligarTeste"
+                                th:attr="data-cidade=${cidade.nome}"
+                                onclick="iniciarTeste(this.getAttribute('data-cidade'))"
+                                th:disabled="${cidade.getConfig().bloquearTesteBanda}">
+                            &#9654;
+                        </button>
+                    </td>
+                </tr>
+            </th:block>
+            <tr class="empty-row" hidden>
+                <td colspan="6">Nenhuma unidade encontrada. Ajuste o filtro ou a busca.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
 
 </main>
 </body>

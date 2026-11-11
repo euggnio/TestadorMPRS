@@ -1,0 +1,499 @@
+/* ============================================================
+   estilo.css — Base compartilhada (TODAS as páginas novas)
+   Tokens de tema, reset, botões, stats, toolbar, tabela base,
+   badges/pills, info/popup, spinner, scrollbar, redução de
+   movimento e responsivo. Carregar DEPOIS de topbar.css e
+   ANTES do css específico da página:
+        topbar.css → estilo.css → [css da página]
+    ============================================================ */
+
+/* ── Tokens (claro) ── */
+:root {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --line: #ececec;
+    --ink: #111111;
+    --mute: #737373;
+    --accent: #111111;
+    --accent-ink: #ffffff;
+    --ok: #0a7d55;
+    --ok-bg: #e9f4ef;
+    --bad: #c4372f;
+    --bad-bg: #fbeceb;
+    --warn: #b45309;
+    --warn-bg: #fdf3e1;
+    --off: #b5b5b5;
+    --track: #efefef;
+    --row-alt: #f5f5f5;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+}
+
+/* ── Tokens (escuro por preferência do sistema) ── */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --bg: #10182b;
+        --surface: #1e293b;
+        --line: #424461;
+        --ink: #e8ebf0;
+        --mute: #8b94a3;
+        --accent: #7b8cff;
+        --accent-ink: #0e1116;
+        --ok: #269f73;
+        --ok-bg: #12302a;
+        --bad: #ff7b7b;
+        --bad-bg: #3a1b1d;
+        --warn: #f0a500;
+        --warn-bg: rgba(240, 165, 0, 0.14);
+        --off: #5b6472;
+        --track: #222a35;
+        --row-alt: #29374d;
+    }
+}
+
+/* ── Tokens (escuro por toggle manual) ── */
+:root[data-theme="dark"] {
+    --bg: #10182b;
+    --surface: #1e293b;
+    --line: #424461;
+    --ink: #e8ebf0;
+    --mute: #8b94a3;
+    --accent: #7b8cff;
+    --accent-ink: #0e1116;
+    --ok: #269f73;
+    --ok-bg: #12302a;
+    --bad: #ff7b7b;
+    --bad-bg: #3a1b1d;
+    --warn: #f0a500;
+    --warn-bg: rgba(240, 165, 0, 0.14);
+    --off: #5b6472;
+    --track: #222a35;
+}
+
+/* ── Reset / base ── */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body, section, div {
+    transition: color 1s ease-out, background-color 1s ease-out;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.45;
+    text-align: left;
+}
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 24px 20px 64px;
+}
+
+.hint {
+    color: var(--mute);
+    font-size: 0.78rem;
+    margin: 12px 0 0;
+}
+
+/* ── Botões ── */
+button {
+    font: inherit;
+    font-weight: 500;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--ok);
+    color: var(--ink);
+    cursor: pointer;
+    margin: 0;
+    transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+}
+
+button:hover {
+    background: var(--track);
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+}
+
+.btn-primary:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    opacity: 0.85;
+}
+
+/* ── Stats ── */
+.stats {
+    display: flex;
+    gap: 12px 40px;
+    flex-wrap: wrap;
+    padding: 4px 0 20px;
+    border-bottom: 1px solid var(--line);
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 84px;
+}
+
+.stat-num {
+    font-family: var(--mono);
+    font-size: 1.5rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+}
+
+.stat-label {
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mute);
+}
+
+.stat-ok .stat-num { color: var(--ok); }
+.stat-bad .stat-num { color: var(--bad); }
+.stat-mute .stat-num { color: var(--mute); }
+
+/* ── Ferramentas (seg + busca) ── */
+.tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 20px 0 12px;
+}
+
+.seg {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.seg-btn {
+    border: none;
+    border-right: 1px solid var(--line);
+    border-radius: 0;
+    padding: 7px 14px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--mute);
+    background: var(--surface);
+}
+
+.seg-btn:last-child {
+    border-right: none;
+}
+
+.seg-btn.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+
+.seg-btn:not(.active):hover {
+    background: var(--track);
+    color: var(--ink);
+}
+
+.search {
+    display: flex;
+    align-items: center;
+}
+
+#search {
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--ink);
+    width: 260px;
+    max-width: 100%;
+}
+
+#search:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+#search::placeholder {
+    color: var(--mute);
+}
+
+/* ── Tabela base ── */
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface);
+}
+
+#dataTable {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+}
+
+#dataTable th,
+#dataTable td {
+    padding: 10px 14px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+#dataTable thead th {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mute);
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+}
+
+#dataTable tbody td {
+    border-top: 1px solid var(--line);
+    font-size: 0.9rem;
+    color: var(--ink);
+    background: var(--surface);
+}
+
+#dataTable tbody tr:nth-child(even) td {
+    background: var(--row-alt);
+}
+
+#dataTable tbody tr.linha:hover td {
+    background: var(--track);
+}
+
+#dataTable tbody a {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+#dataTable tbody a:hover {
+    color: var(--accent);
+}
+
+.dado {
+    color: inherit;
+}
+
+.muted {
+    color: var(--mute);
+}
+
+.empty-row td {
+    color: var(--mute);
+    text-align: center;
+    white-space: normal;
+    padding: 32px 14px;
+}
+
+/* ── Badge ── */
+.badge {
+    display: inline-block;
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--mute);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px 8px;
+}
+
+/* ── Pill de resultado ── */
+.pill {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--mute);
+}
+
+.pill.ok {
+    color: var(--ok);
+    border-color: var(--ok);
+    background: var(--ok-bg);
+}
+
+.pill.bad {
+    color: var(--bad);
+    border-color: var(--bad);
+    background: var(--bad-bg);
+}
+
+/* ── Botão de info + popup ── */
+.infoBtn {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    width: 28px;
+    height: 28px;
+    z-index: 40;
+    cursor: pointer;
+    opacity: 0.75;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.infoBtn:hover {
+    opacity: 1;
+    transform: scale(1.12);
+}
+
+.popup-content {
+    font-family: var(--sans);
+    max-height: 85vh;
+    overflow: auto;
+}
+
+.popup-content .gridBtns button {
+    background: var(--track);
+    color: var(--ink);
+}
+
+.popup-content a {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.popup-content table,
+.popup-content td,
+.popup-content th {
+    border-color: var(--line);
+    color: var(--ink);
+}
+
+/* ── Spinner / loader (tematizado) ── */
+#loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    transition: opacity 0.5s ease;
+}
+
+.spinner {
+    width: 60px;
+    height: 60px;
+    border: 6px solid var(--track);
+    border-top: 6px solid var(--accent);
+    border-radius: 50%;
+    animation: estilo-spin 1s linear infinite;
+}
+
+@keyframes estilo-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+#loader.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar {
+    height: 8px;
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--off);
+}
+
+/* ── Movimento reduzido ── */
+@media (prefers-reduced-motion: reduce) {
+    .bar-fill,
+    .infoBtn,
+    button {
+        transition: none;
+    }
+
+    .spinner {
+        animation-duration: 2.4s;
+    }
+}
+
+/* ── Responsivo ── */
+@media only screen and (max-width: 720px) {
+    .page {
+        padding: 16px 12px 48px;
+    }
+
+    .stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px 24px;
+    }
+
+    .stat {
+        min-width: 0;
+    }
+
+    .tools {
+        justify-content: center;
+    }
+
+    #search {
+        width: 100%;
+        max-width: 320px;
+    }
+}

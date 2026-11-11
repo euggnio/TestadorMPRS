@@ -2,35 +2,20 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="pt">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${#strings.capitalizeWords(cidade.nome.toLowerCase()) + ' - Testador'}"></title>
-    <link rel="stylesheet" type="text/css" th:href="@{/style.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/topbar.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/estilo.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/unidade.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/dispositivos.css}">
     <script th:src="@{/javascript.js}"></script>
     <script th:src="@{/fragmentosjs/unidade.js}"></script>
     <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
 
+    <link rel="icon" type="image/x-icon" href="/imagens/favicon.ico">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap"
-          rel="stylesheet">
-    <link rel="icon" type="image/x-icon" href="/imagens/favicon.ico">
-
-    <style>
-        td{
-            width: 50%;
-        }
-        .links{
-            text-decoration: none;
-            color: #00adb5;
-        }
-        #filtroCidade{
-            margin-top: 20px;
-            border: solid 2px gray;
-        }
-        h2{
-            margin-top: 23px;
-            margin-bottom: 3px;
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -40,69 +25,16 @@
         <h2> <button><a target="_blank" th:href="'https://intra.mp.rs.gov.br/site/promotorias/' + ${cidade.intra}">Intranet ⤴</a></button></h2>
         <h2>🌐 DADOS <span th:text="${cidade.nome}"></span></h2>
         <h2><span id="rodando"></span></h2>
-        <div style="white-space: nowrap;">
-            <input type="text" id="filtroCidade" oninput="atualizarFiltro(this)" placeholder="Digite o nome da cidade..." style="width: 17em; padding: 8px;">
+        <div class="filtro-wrap">
+            <input type="text" id="filtroCidade" oninput="atualizarFiltro(this)" placeholder="Digite o nome da cidade...">
             <ul id="listaCidades" class="listaCidades">
                 <!-- Itens adicionados dinamicamente -->
             </ul>
         </div>
         <script th:inline="javascript">
-            let nomeCidades = [];
-            let busca = "";
-            function atualizarFiltro(input) {
-                const lista = document.getElementById("listaCidades");
-                busca = limpaAcentos(input.value.toLowerCase());
-                if (busca.length > 0) {
-                    const filtradas = nomeCidades.filter(c => limpaAcentos(c.toLowerCase()).includes(busca));
-                    atualizarLista(filtradas);
-                    lista.style.display = "block"; // mostra a lista
-                    lista.scrollTop = 0;
-                } else {
-                    lista.style.display = "none"; // esconde a lista
-                }
-            }
-            // Enter vai para o primeiro da lista
-            document.addEventListener('keyup', (e) => {
-                let filtro = document.getElementById("filtroCidade")
-                let lista = document.getElementById("listaCidades")
-
-                if(e.code === 'Enter' && filtro.matches(':focus')){
-                    if(filtro.value != ""){
-                        window.location.href = "/unidade/" + lista.children[0].innerText;
-                    }
-                }
-            });
-
-            function pegarCidadesPorGet() {
-                var url = [[@{/pegarListaCidades}]];
-                    fetch(url)
-                        .then(res => res.json())
-                        .then(cidades => {
-                            nomeCidades = cidades;
-                            atualizarLista(nomeCidades);
-                        })
-                        .catch(err => console.error('Erro ao buscar cidades:', err));
-            }
-
-                function atualizarLista(cidades) {
-                    const lista = document.getElementById("listaCidades");
-                    lista.innerHTML = "";
-                    cidades.forEach(cidade => {
-                        const li = document.createElement("li");
-                        li.textContent = cidade;
-                        li.style.padding = "8px";
-                        li.style.cursor = "pointer";
-                        li.style.color = "white";
-                        li.addEventListener("click", () => {
-                            window.location.href = "/unidade/" + cidade;
-                        });
-                        li.addEventListener("mouseover", () => li.style.backgroundColor = "#0a613f");
-                        li.addEventListener("mouseout", () => li.style.backgroundColor = "");
-                        lista.appendChild(li);
-                    });
-                }
-
-                document.addEventListener("DOMContentLoaded", pegarCidadesPorGet);
+            /*<![CDATA[*/
+            const urlPegarListaCidades = /*[[@{/pegarListaCidades}]]*/ "/pegarListaCidades";
+            /*]]>*/
         </script>
     </div>
             <table class="city-auto" id="dataTable">
@@ -121,7 +53,7 @@
                                 <tbody class="dadosUnidade">
                                     <tr>
                                         <td>Cidade</td>
-                                        <td style="font-size: 1.1em;" th:text="${cidade.nome}"></td>
+                                        <td class="valor-destaque" th:text="${cidade.nome}"></td>
                                     </tr>
                                     <tr>
                                         <td>Sigla</td>
@@ -140,7 +72,7 @@
                                         <td th:text="${cidade.getConfig().duplaAbordagem ? 'Dupla':'Simples'}"></td>
                                     </tr>
                                     <tr>
-                                        <td style="cursor: help;"
+                                        <td class="ajuda-cursor"
                                             th:title="${(cidade.getConfig().bloquearTesteBanda ? 'Teste diário bloqueado':'Teste diário habilitado') + '&#013;' +
                                                         (cidade.getConfig().limitarTesteBanda ? 'Teste de banda limitado':'Teste de banda não limitado')}">Teste de Banda ⓘ</td>
                                         <td>
@@ -175,8 +107,8 @@
                         </th>
                     </tr>
                     <tr>
-                        <td>
-                            <div id="chartQuedasPorCidade" style="width: 100%; height: 300px; margin:auto;margin-left: 1.3em;"></div>
+                        <td id="celulaQuedas">
+                            <div id="chartQuedasPorCidade"></div>
                         </td>
                         <td id="graficoSmoke">
                             <img th:src="${smoke}" alt="Gráfico Smoke">
@@ -193,16 +125,25 @@
         const intraCidade = /*[[${cidade.intra}]]*/ null;
     </script>
     <script th:src="@{/graficosCalendario.js}"></script>
+
     <script>
-        //  ***  Graficos de Calendario  ***
-        let anoAtual = new Date().getFullYear()
-        //fazGraficoTempoQuedasCidade(document.getElementById('chartTempoPorCidade'), quedas, nomeCidade, anoAtual)
-
-
-        window.addEventListener('load', () => {
-            getSwitchesDaUnidade(intraCidade)
-            fazGraficoQntQuedasCidade(document.getElementById('chartQuedasPorCidade'), quedas, nomeCidade, anoAtual)
-        });
+    (function() {
+        function resizeAllECharts() {
+            var elems = document.querySelectorAll('#chartQuedasPorCidade');
+            elems.forEach(function(el) {
+                var inst = echarts.getInstanceByDom(el);
+                if (inst) inst.resize();
+            });
+        }
+        window.addEventListener('resize', resizeAllECharts);
+        if (typeof ResizeObserver !== 'undefined') {
+            var ro = new ResizeObserver(resizeAllECharts);
+            document.addEventListener('DOMContentLoaded', function() {
+                var el = document.getElementById('chartQuedasPorCidade');
+                if (el) ro.observe(el);
+            });
+        }
+    })();
     </script>
 
 </main>

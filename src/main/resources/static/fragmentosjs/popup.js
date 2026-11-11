@@ -21,7 +21,6 @@ function abrirModal(acionador) {
     }
     const modal = document.getElementById('inputModal')
     document.getElementById('titleModal').innerHTML = acionador.dataset.acao;
-    document.getElementById('titleModal').style.color = "black";
     modal.style.display = "flex";
 
     modalValor.focus()
@@ -106,8 +105,7 @@ function showPopup(title, message) {
         alignItems: "center",
         justifyContent: "center",
         zIndex: "9999",
-        color: "black",
-        fontFamily: 'Nunito'
+        color: "black"
     });
 
     const content = popup.querySelector(".popup-content");
@@ -119,7 +117,6 @@ function showPopup(title, message) {
         boxShadow: "0 5px 15px rgba(0,0,0,0.3)",
         textAlign: "center",
         minWidth: "250px",
-        fontFamily: "Nunito",
         animation: "fadeIn 0.2s ease"
     });
 

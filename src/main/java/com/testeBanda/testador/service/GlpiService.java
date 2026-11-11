@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Optional;
 
@@ -67,7 +68,8 @@ public class GlpiService {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,"Falha no fechamento do chamado - Não há chamado");
         }
         String fechamentoFormatado = getStringDeFechamento(queda);
-
+        //remover da lista de chamados
+        queda.setTempoFora(Duration.ofMinutes(5));
         glpiAPI.insertFollowUpTicket(queda.getChamado(), fechamentoFormatado);
         if(!texto.isBlank()){
             glpiAPI.insertFollowUpTicket(queda.getChamado(), texto);

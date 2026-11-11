@@ -61,6 +61,12 @@ public class EventoController {
         return service.buscarLogsPorCidade(nome, dataInicio, dataFim);
     }
 
+    @PostMapping(value = "/teste/eventos/cidade/{nome}/refresh", produces = "text/html;charset=UTF-8")
+    @ResponseBody
+    public String atualizarLogsPorCidade(@PathVariable String nome) {
+        return service.atualizarCidade(nome);
+    }
+
     @GetMapping(value = "/teste/eventos/cache-info", produces = "application/json;charset=UTF-8")
     @ResponseBody
     public List<Map<String, Object>> cacheInfo() {

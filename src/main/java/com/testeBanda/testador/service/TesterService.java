@@ -1,38 +1,32 @@
 package com.testeBanda.testador.service;
 
 import com.testeBanda.testador.api.Microtik;
-import com.testeBanda.testador.utils.DataAboutTest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 @Slf4j
-@Component
+@Service
 public class TesterService {
 
-    private DataAboutTest dataAboutTest;
-    private Microtik microtik;
+    private final Microtik microtik;
 
     @Autowired
-    public TesterService(Microtik microtik, DataAboutTest dataAboutTest) {
+    public TesterService(Microtik microtik) {
         this.microtik = microtik;
-        this.dataAboutTest = dataAboutTest;
+
     }
 
     public void iniciarTeste(String cidade) {
-        log.info("TESTE INICIADO");
-        if ( dataAboutTest.isFlag()) {
+        if ( microtik.isEmTeste() ){
             microtik.desligar = true;
-            if (!microtik.desligar) {
-                dataAboutTest.setFlag(false);
-            }
-            log.info(dataAboutTest.isFlag() ? "DESLIGANDO TESTE" : "TENTATIVA DE INICIAR NOVO TESTE BLOQUEADA, JÁ HÁ TESTES SENDO EFETUADOS " + dataAboutTest.isFlag());
-        } else {
-            dataAboutTest.setFlag(true);
-            microtik.testar(cidade);
-            log.info("TESTE FINALIZADO");
-            dataAboutTest.setFlag(false);
+            log.info(" === TESTE DE BANDA DESLIGADO === ");
+            return;
         }
+
+        log.info(" === TESTE DE BANDA SOLICITADO === ");
+        this.microtik.testar(cidade);
+
     }
 
     public void ligarTesteFalhas(){
@@ -40,7 +34,15 @@ public class TesterService {
     }
 
     public boolean getTesteStatus(){
-        return dataAboutTest.isFlag();
+        return microtik.isEmTeste();
+    }
+
+    public String getCidadeEmTeste(){
+        return microtik.getCidadeEmTeste();
+    }
+
+    public boolean isIniciado(){
+        return microtik.isEmTeste();
     }
 
 

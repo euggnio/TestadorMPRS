@@ -1,0 +1,123 @@
+/* ============================================================
+   switchStatus.css — Página do Switch (/switchStatus)
+   Carregar: topbar.css → estilo.css → switchStatus.css
+   Layout/identidade antigos preservados (verde fixo);
+   fundos e textos seguem os tokens do estilo.css (tema claro).
+   ============================================================ */
+
+#conteudoStatus {
+    min-height: 100vh;
+    text-align: center;
+}
+
+.title {
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    margin-top: 0;
+}
+
+/* ── Barra de busca ── */
+.searcher {
+    display: flex;
+    padding: 1%;
+    gap: 1em;
+    background: var(--track);
+    justify-content: center;
+    align-items: center;
+}
+
+.searcher input {
+    background-color: #ffffff;
+    color: #111111;
+    padding: 0.3em;
+    border: 0;
+    border-bottom: 1px solid #c3c3c3;
+    border-left: 1px solid #393E46;
+    border-radius: 5px;
+    outline: none;
+    width: 80vw;
+    max-width: 400px;
+    font-size: 1em;
+    font-family: inherit;
+}
+
+#BUTTON {
+    background: #10b981;
+    border: 1px solid #10b981;
+    color: #ffffff;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 0.7em;
+    border-radius: 5px;
+}
+
+#BUTTON:hover {
+    background: #008550;
+    border-color: #008550;
+}
+
+/* ── Grade de portas ── */
+.portsDisplay {
+    border: 1px solid #10b981;
+    margin: auto;
+    width: max-content;
+    padding: 0.5em;
+
+    display: inline-grid;
+
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+
+    align-content: flex-start;
+}
+
+.switch48 {
+    grid-template-rows: repeat(2, auto);
+}
+
+.port {
+    width: 1.5em;
+    height: 1.5em;
+    border: 1px solid #10b981;
+    margin: 0.3em;
+    cursor: pointer;
+    position: relative;
+}
+
+.port-card {
+    visibility: hidden;
+    position: absolute;
+    z-index: 99;
+
+    left: 50%;
+
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.port:hover .port-card {
+    visibility: visible;
+    opacity: 1;
+}
+
+.port-up {
+    background: #10b981;
+    color: black;
+}
+
+/* ── Tabelas (dinâmicas, id #dataTable vindo do estilo.css) ── */
+#dataTable.info-table {
+    width: 65%;
+    margin: 20px auto;
+}
+
+.card-table {
+    border: 1px solid #059669;
+    border-radius: 4px;
+}
+
+.table-key {
+    min-width: 30%;
+}

@@ -1,86 +1,3 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="pt">
-<head>
-  <meta charset="UTF-8">
-  <title>Dispositivos - Testador</title>
-  <link rel="stylesheet" type="text/css" th:href="@{/style.css}">
-  <link rel="stylesheet" type="text/css" th:href="@{/css/dispositivos.css}">
-  <script th:src="@{/javascript.js}"></script>
-  <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&amp;display=swap" rel="stylesheet">
-  <link rel="icon" type="image/x-icon" href="/imagens/favicon.ico">
-</head>
-<body class="body-disp" id="body-disp">
-
-<main class="main-disp" th:fragment="~{dispositivos}">
-  <div class="page-header">
-    <h1>Parque de <span>Dispositivos</span></h1>
-    <span class="badge-total">Total: <strong id="totalNum">0</strong> dispositivos</span>
-    <div class="header-actions">
-      <div class="save-indicator" id="saveIndicator" style="display:none">
-        <div class="save-dot"></div>
-        <span id="saveIndicatorText">Salvando…</span>
-      </div>
-      <button class="icon-btn" id="settingsBtn" title="Gerenciar categorias">⚙️</button>
-    </div>
-  </div>
-
-  <div class="modal-overlay" id="configModal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2>⚙️ Gerenciar Categorias</h2>
-        <button class="modal-close" id="modalClose">×</button>
-      </div>
-      <button class="btn-add-cat" id="addCategoryBtn">+ Adicionar Categoria</button>
-      <div id="categoriasConfig"></div>
-      <div class="modal-actions">
-        <button class="btn-secondary" id="cancelBtn">Cancelar</button>
-        <button class="btn-primary"   id="saveBtn">💾 Salvar no Servidor</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- CONTEXT MENU -->
-  <div class="ctx-menu" id="ctxMenu"></div>
-  <div class="resumo-grid" id="resumoGrid"></div>
-
-  <div class="graficos-row">
-    <div class="painel">
-      <h3>Distribuição por tipo</h3>
-      <div class="chart-box" id="chartPizza"></div>
-    </div>
-    <div class="painel">
-      <h3>Quantidade por categoria</h3>
-      <div class="chart-box" id="chartBarras"></div>
-    </div>
-  </div>
-
-  <div class="busca-row" id="buscaRow">
-    <div id="filtro-btn-row" class="filtro-btn-row">
-        <button class="filtro-btn ativo" data-cat="todos" onclick="filtrarCategoria('todos',this)">Todos</button>
-    </div>
-     <div class="ip-search-wrap" id="ipSearchWrap">
-        <input class="busca-input" type="text" id="buscaInput"
-               placeholder="🔍  IP, nome, descrição ou usuário... (Enter para buscar)"
-               autocomplete="off">
-        <div class="ip-dropdown" id="ipDropdown"></div>
-     </div>
-  </div>
-
-  <div id="categoriasContainer"></div>
-</main>
-
-<!-- DADOS THYMELEAF -->
-<script th:inline="javascript">
-  /*<![CDATA[*/
-  const dispositivos = /*[[${dispositivos}]]*/ [];
-  console.log(dispositivos);
-  /*]]>*/
-</script>
-
-<script>
   /* ================================================================
      ESTADO
   ================================================================ */
@@ -90,10 +7,25 @@
   let saveTimer      = null;
   let classificados  = false;
   let limitesExibicao = {};
+  let modoSelecao    = false;
+  let selecionados   = new Set();
+  let ultimoClicado  = null;
+  let mostrarAntigos = false;
   function debounce(fn, ms) {
       let timer;
       return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), ms); };
   }
+
+  /* Lê tokens do tema ativo (estilo.css); fb = cor antiga (unidade.html, sem estilo.css) */
+  function cssVar(nome, fb) {
+      return getComputedStyle(document.documentElement).getPropertyValue(nome).trim() || fb;
+  }
+  function hexParaRgba(hex, a) {
+      const h = hex.replace("#", "");
+      const n = parseInt(h.length === 3 ? h.split("").map(c => c + c).join("") : h, 16);
+      return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+  }
+  let ultimaListaGraficos = [];
 
   /* ================================================================
      FALLBACK
@@ -102,33 +34,33 @@
     { key:"switch",     label:"Switches / Roteadores",    icon:"🔀", cor:"#00adb5",
       regexNome:"sw-|switch|router|summit|xip",
       regexDescricao:"cisco|des-3|fast ethernet switch|internetwork operating",
-      rangeIp:"", pesoPool:100, pesoDescricao:40, pesoNome:20 },
+      rangeIp:"", nomeExcluir:"", descExcluir:"", ipExcluir:"", filtroUsuario:"" },
     { key:"pc",         label:"Computadores / Notebooks", icon:"🖥️", cor:"#4e9af1",
       regexNome:"", regexDescricao:"windows|microsoft windows",
-      rangeIp:"", pesoPool:100, pesoDescricao:40, pesoNome:20 },
+      rangeIp:"", nomeExcluir:"", descExcluir:"", ipExcluir:"", filtroUsuario:"" },
     { key:"impressora", label:"Impressoras",              icon:"🖨️", cor:"#f1914e",
       regexNome:"hp[0-9]|tag[0-9]|et788",
       regexDescricao:"lexmark|hp laser|hp ethernet multi|kyocera|epson built|printing system|print server|mfp",
-      rangeIp:"", pesoPool:100, pesoDescricao:40, pesoNome:20 },
+      rangeIp:"", nomeExcluir:"", descExcluir:"", ipExcluir:"", filtroUsuario:"" },
     { key:"telefone",   label:"Telefonia / VoIP",         icon:"📞", cor:"#a56ef1",
       regexNome:"alcatel|voip",
       regexDescricao:"alcatel|avaya|voip",
-      rangeIp:"", pesoPool:100, pesoDescricao:40, pesoNome:20 },
+      rangeIp:"", nomeExcluir:"", descExcluir:"", ipExcluir:"", filtroUsuario:"" },
     { key:"camera",     label:"Câmeras / Segurança",      icon:"📷", cor:"#f14e6e",
       regexNome:"cam-|nvr|dvr",
       regexDescricao:"nvr|dvr|cftv|hikvision|intelbras",
-      rangeIp:"", pesoPool:100, pesoDescricao:40, pesoNome:20 },
+      rangeIp:"", nomeExcluir:"", descExcluir:"", ipExcluir:"", filtroUsuario:"" },
     { key:"wifi",       label:"Access Points / WiFi",     icon:"📶", cor:"#6ef1c3",
       regexNome:"ap-|wifi|wireless",
       regexDescricao:"ubiquiti|mikrotik|access point",
-      rangeIp:"", pesoPool:100, pesoDescricao:40, pesoNome:20 },
+      rangeIp:"", nomeExcluir:"", descExcluir:"", ipExcluir:"", filtroUsuario:"" },
     { key:"servidor",   label:"Servidores / NAS",         icon:"🗄️", cor:"#f1e24e",
       regexNome:"serv-|server|nas-|srv-",
       regexDescricao:"linux|proxmox|esxi|vmware",
-      rangeIp:"", pesoPool:100, pesoDescricao:40, pesoNome:20 },
+      rangeIp:"", nomeExcluir:"", descExcluir:"", ipExcluir:"", filtroUsuario:"" },
     { key:"outros",     label:"Outros",                   icon:"📦", cor:"#8899aa",
       regexNome:"", regexDescricao:"", rangeIp:"",
-      pesoPool:0, pesoDescricao:0, pesoNome:0 }
+      nomeExcluir:"", descExcluir:"", ipExcluir:"", filtroUsuario:"" }
   ];
 
   /* ================================================================
@@ -251,64 +183,126 @@
   }
 
   /* ================================================================
-     CLASSIFICAÇÃO (SCORING)
+     CLASSIFICAÇÃO (REGEX + EXCLUSÃO)
   ================================================================ */
+  function tryRegex(pattern, value) {
+    try { return new RegExp(pattern, "i").test(value); } catch { return false; }
+  }
+
+  function testaInclusao(cat, nome, desc, ip) {
+    if (nome !== "" && cat.regexNome        && tryRegex(cat.regexNome,    nome)) return true;
+    if (desc !== "" && cat.regexDescricao   && tryRegex(cat.regexDescricao, desc)) return true;
+    if (ip   !== "" && cat.rangeIp          && ipPertencePool(ip, cat.rangeIp)) return true;
+    return false;
+  }
+
+  function testaExclusao(cat, nome, desc, ip) {
+    if (cat.nomeExcluir    && tryRegex(cat.nomeExcluir,    nome)) return true;
+    if (cat.descExcluir    && tryRegex(cat.descExcluir,    desc)) return true;
+    if (cat.ipExcluir      && ipPertencePool(ip, cat.ipExcluir)) return true;
+    return false;
+  }
+
   function classificar(d) {
     const nome = (d.nome      || "").toLowerCase().trim();
     const desc = (d.descricao || "").toLowerCase().trim();
     const ip   =  d.ip        || "";
 
-    // Pré-check: MAC ou dados inválidos → outros (score 0)
-    if (/^([0-9a-f]{2}[:-]){5}[0-9a-f]{2}$/i.test(nome) ||
-        (["n/a","null","","erro"].includes(nome) && ["n/a","null","","erro"].includes(desc))) {
-      d._score = 0; d._confianca = 0; return "outros";
-    }
-
-    const score = {};
-    for (const cat of CATEGORIAS) score[cat.key] = 0;
-
     for (const cat of CATEGORIAS) {
-      if (cat.pesoPool === 0 && cat.pesoDescricao === 0 && cat.pesoNome === 0) continue;
-
-      const pesoPool = cat.pesoPool ?? 100;
-      const pesoDesc = cat.pesoDescricao ?? 40;
-      const pesoNome = cat.pesoNome ?? 20;
-
-      // 1. Pool IP (CIDR / range) — +pesoPool
-      if (ip && cat.rangeIp && ipPertencePool(ip, cat.rangeIp))
-        score[cat.key] += pesoPool;
-
-      // 2. Descrição — +pesoDesc
-      if (desc && cat.regexDescricao) {
-        try { if (new RegExp(cat.regexDescricao, "i").test(desc)) score[cat.key] += pesoDesc; } catch {}
+      if (cat.key === "outros") continue;
+      if (testaExclusao(cat, nome, desc, ip)) continue;
+      if (cat.filtroUsuario) {
+        const user = (d.usuario || "").toLowerCase().trim();
+        const temUser = user && user !== "n/a" && user !== "null";
+        if (cat.filtroUsuario === "com" && !temUser) continue;
+        if (cat.filtroUsuario === "sem" && temUser) continue;
       }
+      if (testaInclusao(cat, nome, desc, ip)) return cat.key;
+    }
+    return "outros";
+  }
 
-      // 3. Nome — +pesoNome
-      if (nome && cat.regexNome) {
-        try { if (new RegExp(cat.regexNome, "i").test(nome)) score[cat.key] += pesoNome; } catch {}
+  /* ================================================================
+     SELEÇÃO EM LOTE
+  ================================================================ */
+  function toggleModoSelecao(catKey) {
+    modoSelecao = !modoSelecao;
+    if (!modoSelecao) {
+      selecionados.clear();
+      ultimoClicado = null;
+      document.getElementById("barraEnvio").style.display = "none";
+    } else {
+      document.getElementById("barraEnvio").style.display = "flex";
+    }
+    aplicarFiltros();
+    atualizarBarraEnvio();
+  }
+
+  function atualizarBarraEnvio() {
+    const count = selecionados.size;
+    document.getElementById("barraEnvioCount").textContent = count;
+    document.getElementById("barraEnvioTexto").textContent = count > 0
+      ? `${count} dispositivo${count !== 1 ? "s" : ""} selecionado${count !== 1 ? "s" : ""}`
+      : "Nenhum selecionado";
+  }
+
+  async function enviarSelecionados() {
+    const ips = Array.from(selecionados);
+    if (!ips.length) return;
+    const lista = dispositivos.filter(d => ips.includes(d.ip));
+    const btn = document.getElementById("btnEnviarSelecionados");
+    btn.disabled = true;
+    const total = lista.length;
+    let enviados = 0, erros = 0;
+    const barraTexto = document.getElementById("barraEnvioTexto");
+    const barra = document.getElementById("barraEnvio");
+    const barraCounters = document.getElementById("barraCounters");
+    barra.style.borderTopColor = "";
+
+    for (let i = 0; i < total; i++) {
+      const disp = lista[i];
+      const nome = disp.nome || disp.ip;
+      try {
+        const r = await fetch("/api/categorias/imprimir-nagios", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(disp)
+        });
+        if (r.ok) {
+          enviados++;
+          barraTexto.textContent = `⏳ ${i + 1}/${total} — ${nome} → ✅ OK`;
+        } else {
+          erros++;
+          barraTexto.textContent = `⏳ ${i + 1}/${total} — ${nome} → ❌ Falha`;
+        }
+      } catch {
+        erros++;
+        barraTexto.textContent = `⏳ ${i + 1}/${total} — ${nome} → ❌ Erro`;
       }
+      barraCounters.textContent = `✅ ${enviados}  ❌ ${erros}`;
+      if (i < total - 1) await new Promise(r => setTimeout(r, 150));
     }
 
-    // Categoria com maior pontuação (empate → mantém ordem do array)
-    let melhorCat = "outros";
-    let melhorScore = 0;
-    for (const cat of CATEGORIAS) {
-      if (score[cat.key] > melhorScore) {
-        melhorScore = score[cat.key];
-        melhorCat = cat.key;
-      }
+    if (erros === 0) {
+      barraTexto.textContent = `✅ Todos os ${total} dispositivos enviados com sucesso!`;
+      barra.style.borderTopColor = cssVar("--ok", "#6ef1a5");
+    } else if (enviados === 0) {
+      barraTexto.textContent = `❌ Nenhum enviado — ${erros} erro(s)`;
+      barra.style.borderTopColor = cssVar("--bad", "#f14e6e");
+    } else {
+      barraTexto.textContent = `⚠️ ${enviados} enviado${enviados > 1 ? "s" : ""}, ${erros} falha${erros > 1 ? "s" : ""}`;
+      barra.style.borderTopColor = cssVar("--warn", "#f0a500");
     }
+    barraCounters.textContent = "";
 
-    // Confiança
-    let confianca;
-    if      (melhorScore >= 100)  confianca = 95;   // Alta
-    else if (melhorScore >= 50)   confianca = 70;   // Média
-    else if (melhorScore > 0)     confianca = 40;   // Baixa
-    else                          confianca = 0;    // Sem match
-
-    d._score     = melhorScore;
-    d._confianca = confianca;
-    return melhorCat;
+    btn.disabled = false;
+    modoSelecao = false;
+    selecionados.clear();
+    ultimoClicado = null;
+    setTimeout(() => {
+      barra.style.display = "none";
+      aplicarFiltros();
+    }, 3000);
   }
 
   /* ================================================================
@@ -405,7 +399,7 @@
       const panel = document.createElement("div");
       panel.className = "ctx-cat-panel";
       panel.style.setProperty("--ctx-cor", cat.cor);
-      panel.innerHTML = `<div class="ctx-panel-hint">Adicionar "${escaped}" em:</div>`;
+      panel.innerHTML = `<div class="ctx-panel-hint">"${escaped}" — adicionar em:</div>`;
 
       const btnsDiv = document.createElement("div");
       btnsDiv.className = "ctx-panel-btns";
@@ -432,8 +426,29 @@
         fecharCtx();
       });
 
-      btnsDiv.appendChild(btnNome);
-      btnsDiv.appendChild(btnDesc);
+      // Botão EXCLUIR NOME
+      const btnNomeEx = document.createElement("button");
+      btnNomeEx.className = "ctx-campo-btn";
+      btnNomeEx.style.setProperty("--ctx-cor", cat.cor);
+      btnNomeEx.innerHTML = `🚫 Excluir Nome<span class="campo-sub">nomeExcluir</span>`;
+      btnNomeEx.addEventListener("click", e2 => {
+        e2.stopPropagation();
+        adicionarRegex(cat, "nomeExcluir", escaped);
+        fecharCtx();
+      });
+
+      // Botão EXCLUIR DESCRIÇÃO
+      const btnDescEx = document.createElement("button");
+      btnDescEx.className = "ctx-campo-btn";
+      btnDescEx.style.setProperty("--ctx-cor", cat.cor);
+      btnDescEx.innerHTML = `🚫 Excluir Desc.<span class="campo-sub">descExcluir</span>`;
+      btnDescEx.addEventListener("click", e2 => {
+        e2.stopPropagation();
+        adicionarRegex(cat, "descExcluir", escaped);
+        fecharCtx();
+      });
+
+      btnsDiv.append(btnNome, btnDesc, btnNomeEx, btnDescEx);
       panel.appendChild(btnsDiv);
 
       // Toggle ao clicar na linha
@@ -463,11 +478,19 @@
     ctxEl.style.left = e.clientX + "px";
     ctxEl.style.top  = e.clientY + "px";
 
-    // Ajuste de borda da tela
+    // Ajuste de borda da tela + scroll dinâmico
     requestAnimationFrame(() => {
       const r = ctxEl.getBoundingClientRect();
       if (r.right  > window.innerWidth  - 10) ctxEl.style.left = (e.clientX - r.width)  + "px";
       if (r.bottom > window.innerHeight - 10) ctxEl.style.top  = (e.clientY - r.height) + "px";
+
+      const topPx = parseInt(ctxEl.style.top) || 0;
+      const headerH = (ctxEl.querySelector(".ctx-preview")?.offsetHeight || 0)
+                    + (ctxEl.querySelector(".ctx-quick")?.offsetHeight || 0)
+                    + (ctxEl.querySelector(".ctx-cats-label")?.offsetHeight || 0);
+      const scroll = ctxEl.querySelector(".ctx-cats-scroll");
+      const maxH = window.innerHeight - topPx - headerH - 25;
+      scroll.style.maxHeight = Math.max(100, maxH) + "px";
     });
   }
 
@@ -482,7 +505,9 @@
     autoSalvar();
     classificados = false;
     aplicarFiltros();
-    const nomeCampo = campo === "regexNome" ? "Nome" : "Descrição";
+    const nomeCampo = campo === "regexNome"     ? "Nome" :
+                      campo === "regexDescricao" ? "Descrição" :
+                      campo === "nomeExcluir"    ? "Excluir Nome" : "Excluir Desc.";
     mostrarToast(`"${escaped}" → ${nomeCampo} → ${cat.label.split("/")[0]}`, "sucesso");
   }
 
@@ -525,18 +550,29 @@
         </div>
         <div class="form-row" style="margin-top:10px">
             <div class="form-group">
-                <label>Peso Pool IP</label>
-                <input type="number" class="cat-peso-pool" value="${cat.pesoPool ?? 100}" min="0" max="999">
+                <label>Excluir — Nome (regex)</label>
+                <input type="text" class="cat-nome-excluir" value="${cat.nomeExcluir||""}" placeholder="ap-|wifi|switch">
+                <span class="form-hint">Dispositivos com nome que correspondem a este regex serão ignorados</span>
             </div>
             <div class="form-group">
-                <label>Peso Descrição</label>
-                <input type="number" class="cat-peso-desc" value="${cat.pesoDescricao ?? 40}" min="0" max="999">
+                <label>Excluir — Descrição (regex)</label>
+                <input type="text" class="cat-desc-excluir" value="${cat.descExcluir||""}" placeholder="mikrotik|access point">
+                <span class="form-hint">Dispositivos com descrição correspondente serão ignorados</span>
             </div>
-            <div class="form-group">
-                <label>Peso Nome</label>
-                <input type="number" class="cat-peso-nome" value="${cat.pesoNome ?? 20}" min="0" max="999">
-            </div>
-        </div>`;
+        </div>
+        <div class="form-group" style="margin-top:8px">
+            <label>Excluir — Pool / Range IP</label>
+            <input type="text" class="cat-ip-excluir" value="${cat.ipExcluir||""}" placeholder="172.17.1.0/24, *.1-10, 172.17.1.1-172.17.1.254">
+            <span class="form-hint">CIDR, range ou wildcard — IPs nesta faixa serão ignorados</span>
+        </div>
+        <label class="cat-user-req" style="display:flex;align-items:center;gap:7px;margin-top:10px;font-size:.84rem;font-weight:600;color:var(--ink, #dde3f0)">
+            <span>🧑‍💼 Usuário:</span>
+            <select class="cat-filtro-usuario" style="background:var(--track, #1e2333);border:1px solid var(--line, #2a2f45);border-radius:5px;padding:4px 8px;color:var(--ink, #dde3f0);font-family:var(--sans, 'Nunito', sans-serif);font-size:.82rem;font-weight:600">
+                <option value="" ${cat.filtroUsuario === "" ? "selected" : ""}>Qualquer um</option>
+                <option value="com" ${cat.filtroUsuario === "com" ? "selected" : ""}>Com usuário</option>
+                <option value="sem" ${cat.filtroUsuario === "sem" ? "selected" : ""}>Sem usuário</option>
+            </select>
+        </label>`;
       const del = item.querySelector(".cat-delete-btn");
       if (del) del.addEventListener("click", () => {
         if (confirm(`Excluir "${cat.label}"?`)) item.remove();
@@ -592,14 +628,15 @@
         regexNome:      item.querySelector(".cat-regex-nome").value.trim(),
         regexDescricao: item.querySelector(".cat-regex-desc").value.trim(),
         rangeIp:        item.querySelector(".cat-range-ip").value.trim(),
-        pesoPool:       parseInt(item.querySelector(".cat-peso-pool").value) || 0,
-        pesoDescricao:  parseInt(item.querySelector(".cat-peso-desc").value) || 0,
-        pesoNome:       parseInt(item.querySelector(".cat-peso-nome").value) || 0
+        nomeExcluir:    item.querySelector(".cat-nome-excluir").value.trim(),
+        descExcluir:    item.querySelector(".cat-desc-excluir").value.trim(),
+        ipExcluir:      item.querySelector(".cat-ip-excluir").value.trim(),
+        filtroUsuario:  item.querySelector(".cat-filtro-usuario").value
       });
     });
     if (!novas.find(c => c.key === "outros"))
       novas.push({ key:"outros", label:"Outros", icon:"📦", cor:"#8899aa", regexNome:"", regexDescricao:"", rangeIp:"",
-        pesoPool:0, pesoDescricao:0, pesoNome:0 });
+        nomeExcluir:"", descExcluir:"", ipExcluir:"", filtroUsuario:"" });
 
     const ok = await salvarCategorias(novas);
     if (ok) {
@@ -613,11 +650,32 @@
   }
 
   /* ================================================================
+     FILTROS DE DATA
+  ================================================================ */
+  const DIAS_RECENTES = 3;
+
+  function ehRecente(d) {
+    if (!d.ultimaVarredura) return false;
+    const partes = d.ultimaVarredura.split("-");
+    if (partes.length !== 3) return false;
+    const dataDisp = new Date(+partes[0], +partes[1] - 1, +partes[2]);
+    const agora = new Date();
+    const corte = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() - DIAS_RECENTES);
+    return dataDisp >= corte;
+  }
+
+  function toggleAntigos(btn) {
+    mostrarAntigos = !mostrarAntigos;
+    btn.classList.toggle("ativo", mostrarAntigos);
+    aplicarFiltros();
+  }
+
+  /* ================================================================
      FILTROS
   ================================================================ */
   function reconstruirFiltros() {
     const row = document.getElementById("filtro-btn-row");
-    row.querySelectorAll(".filtro-btn:not([data-cat='todos'])").forEach(b => b.remove());
+    row.querySelectorAll(".filtro-btn:not([data-cat='todos']):not([data-cat='antigos'])").forEach(b => b.remove());
     for (const cat of CATEGORIAS) {
       const btn = document.createElement("button");
       btn.className = "filtro-btn";
@@ -630,6 +688,7 @@
 
   function filtrarCategoria(cat, btn) {
     categoriaAtiva = cat;
+    mostrarAntigos = false;
     document.querySelectorAll(".filtro-btn").forEach(b => b.classList.remove("ativo"));
     if (btn) btn.classList.add("ativo");
     aplicarFiltros();
@@ -643,6 +702,9 @@
   function aplicarFiltros() {
     if (!classificados) classificarTodos();
     let lista = dispositivos;
+    if (!mostrarAntigos) {
+      lista = lista.filter(d => ehRecente(d));
+    }
     if (termoBusca) {
       const t = termoBusca.toLowerCase();
       lista = lista.filter(d =>
@@ -704,13 +766,10 @@
       const limitados = dispList.slice(0, limite);
       const rows = limitados.map(d => {
         const dispJson = JSON.stringify(d).replace(/'/g, "&#39;");
-        const confTitulo = d._confianca >= 95 ? "✅ Alta confiança"
-                        : d._confianca >= 70 ? "⚠️ Média confiança"
-                        : d._confianca >= 40 ? "❌ Baixa confiança"
-                        : "⛔ Sem classificação";
+        const sel = modoSelecao ? `<input type="checkbox" class="row-cb" data-ip="${d.ip}" ${selecionados.has(d.ip)?"checked":""}>` : "";
         return `
         <tr>
-            <td><span class="gear-icon" data-dispositivo='${dispJson}' title="${confTitulo} (score: ${d._score})">⚙️</span></td>
+            <td>${sel}<span class="gear-icon" data-dispositivo='${dispJson}' title="Adicionar no Nagios">⚙️</span></td>
             <td><a target="_blank" href="unidade/${d.cidadeNome}"><span class="nome-disp">${d.cidadeNome||"—"}</span></a></td>
             <td><span class="ip-badge">${d.ip||"—"}</span></td>
             <td><span class="nome-disp">${d.nome||"—"}</span></td>
@@ -731,6 +790,7 @@
             <span style="font-size:1.1rem">${cat.icon}</span>
             <h2>${cat.label}</h2>
             <span class="cat-count" style="color:${cat.cor};background:color-mix(in srgb,${cat.cor} 14%,transparent)">${dispList.length}</span>
+            <button class="btn-selecionar" data-cat="${cat.key}" title="Selecionar dispositivos">☐</button>
         </div>
         <div class="tabela-wrap">
             <table class="tabela-categoria">
@@ -754,12 +814,16 @@
      GRÁFICOS
   ================================================================ */
   function renderGraficos(lista) {
+    ultimaListaGraficos = lista;
+    if (!CATEGORIAS.length) return;
     const porCat = {};
     for (const cat of CATEGORIAS) porCat[cat.key] = 0;
     for (const d of lista) porCat[classificar(d)]++;
 
     const visiveis = CATEGORIAS.filter(c => porCat[c.key] > 0);
-    const tt = { backgroundColor:"#1e2333", borderColor:"#2a2f45", textStyle:{ color:"#dde3f0" } };
+    const tt = { backgroundColor: cssVar("--surface", "#1e2333"),
+                 borderColor:     cssVar("--line", "#2a2f45"),
+                 textStyle:       { color: cssVar("--ink", "#dde3f0") } };
 
     const pizzaEl = document.getElementById("chartPizza");
     if (!pizzaEl._ec) pizzaEl._ec = echarts.init(pizzaEl, null, { backgroundColor:"transparent" });
@@ -768,9 +832,9 @@
       legend:  { show: false },
       series:  [{ type:"pie", radius:["38%","70%"], center:["50%","50%"],
         data: visiveis.map(c => ({ value:porCat[c.key], name:c.icon, itemStyle:{ color:c.cor } })),
-        label: { color:"#dde3f0", fontSize:18 },
-        labelLine: { lineStyle:{ color:"#2a2f45" } },
-        emphasis: { itemStyle:{ shadowBlur:16, shadowColor:"rgba(0,173,181,.4)" } }
+        label: { color: cssVar("--ink", "#dde3f0"), fontSize:18 },
+        labelLine: { lineStyle:{ color: cssVar("--line", "#2a2f45") } },
+        emphasis: { itemStyle:{ shadowBlur:16, shadowColor: hexParaRgba(cssVar("--accent", "#00adb5"), .4) } }
       }]
     }, true);
 
@@ -779,11 +843,11 @@
     barEl._ec.setOption({
       tooltip: { trigger:"axis", ...tt },
       grid:    { left:130, right:30, top:8, bottom:8 },
-      xAxis:   { type:"value", axisLabel:{ color:"#7a8299" }, splitLine:{ lineStyle:{ color:"#2a2f45" } }, axisLine:{ show:false } },
-      yAxis:   { type:"category", data: visiveis.map(c => c.label.split("/")[0].trim()), axisLabel:{ color:"#dde3f0", fontSize:12 }, axisLine:{ show:false }, axisTick:{ show:false } },
+      xAxis:   { type:"value", axisLabel:{ color: cssVar("--mute", "#7a8299") }, splitLine:{ lineStyle:{ color: cssVar("--line", "#2a2f45") } }, axisLine:{ show:false } },
+      yAxis:   { type:"category", data: visiveis.map(c => c.label.split("/")[0].trim()), axisLabel:{ color: cssVar("--ink", "#dde3f0"), fontSize:12 }, axisLine:{ show:false }, axisTick:{ show:false } },
       series:  [{ type:"bar", barMaxWidth:30,
         data: visiveis.map(c => ({ value:porCat[c.key], itemStyle:{ color:c.cor, borderRadius:[0,5,5,0] } })),
-        label:{ show:true, position:"right", color:"#dde3f0", fontSize:12, fontWeight:700 }
+        label:{ show:true, position:"right", color: cssVar("--ink", "#dde3f0"), fontSize:12, fontWeight:600 }
       }]
     }, true);
   }
@@ -938,6 +1002,34 @@
         aplicarFiltros();
         return;
       }
+      const selBtn = e.target.closest(".btn-selecionar");
+      if (selBtn) {
+        e.stopPropagation();
+        toggleModoSelecao(selBtn.dataset.cat);
+        return;
+      }
+      const cb = e.target.closest(".row-cb");
+      if (cb) {
+        if (e.shiftKey && ultimoClicado) {
+          const cbs = Array.from(document.querySelectorAll(".row-cb"));
+          const start = cbs.indexOf(ultimoClicado);
+          const end = cbs.indexOf(cb);
+          if (start >= 0 && end >= 0) {
+            const [from, to] = start < end ? [start, end] : [end, start];
+            for (let i = from; i <= to; i++) {
+              cbs[i].checked = cb.checked;
+              if (cb.checked) selecionados.add(cbs[i].dataset.ip);
+              else selecionados.delete(cbs[i].dataset.ip);
+            }
+          }
+        } else {
+          if (cb.checked) selecionados.add(cb.dataset.ip);
+          else selecionados.delete(cb.dataset.ip);
+        }
+        ultimoClicado = cb;
+        atualizarBarraEnvio();
+        return;
+      }
       const gear = e.target.closest(".gear-icon");
       if (gear) {
         try {
@@ -953,8 +1045,30 @@
     });
     document.getElementById("addCategoryBtn").addEventListener("click", () => {
       CATEGORIAS.push({ key:"cat_"+Date.now(), label:"Nova Categoria", icon:"📌", cor:"#00adb5", regexNome:"", regexDescricao:"", rangeIp:"",
-        pesoPool:100, pesoDescricao:40, pesoNome:20 });
+        nomeExcluir:"", descExcluir:"", ipExcluir:"", filtroUsuario:"" });
       renderConfigModal();
+    });
+    document.getElementById("btnEnviarSelecionados").addEventListener("click", enviarSelecionados);
+    document.getElementById("btnCancelarSelecao").addEventListener("click", () => {
+      modoSelecao = false;
+      selecionados.clear();
+      ultimoClicado = null;
+      aplicarFiltros();
+      document.getElementById("barraEnvio").style.display = "none";
+    });
+    document.getElementById("modalInfoBtn").addEventListener("click", () => {
+      document.getElementById("categoriasConfig").style.display = "none";
+      document.getElementById("addCategoryBtn").style.display = "none";
+      document.getElementById("configActions").style.display = "none";
+      document.getElementById("regexHelp").style.display = "block";
+      document.getElementById("modalTitle").textContent = "❓ Ajuda — Regras de Classificação";
+    });
+    document.getElementById("helpVoltarBtn").addEventListener("click", () => {
+      document.getElementById("categoriasConfig").style.display = "";
+      document.getElementById("addCategoryBtn").style.display = "";
+      document.getElementById("configActions").style.display = "";
+      document.getElementById("regexHelp").style.display = "none";
+      document.getElementById("modalTitle").textContent = "⚙️ Gerenciar Categorias";
     });
     window.addEventListener("resize", () => {
       ["chartPizza","chartBarras"].forEach(id => {
@@ -962,9 +1076,16 @@
         if (el && el._ec) el._ec.resize();
       });
     });
+
+    /* Re-render dos gráficos ao trocar o tema (toggle manual e preferência do sistema) */
+    const retemaGraficos = () => { if (CATEGORIAS.length) renderGraficos(ultimaListaGraficos); };
+    new MutationObserver(retemaGraficos)
+      .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    if (window.matchMedia) {
+      const mq = window.matchMedia("(prefers-color-scheme: dark)");
+      if (mq.addEventListener) mq.addEventListener("change", retemaGraficos);
+    }
+
     reconstruirFiltros();
     aplicarFiltros();
   });
-</script>
-</body>
-</html>

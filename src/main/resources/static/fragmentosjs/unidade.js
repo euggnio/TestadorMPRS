@@ -101,3 +101,64 @@ window.addEventListener('load', () => {
         }
     }
 });
+
+/* ── Filtro de cidades (extraído do template) ── */
+let nomeCidades = [];
+let busca = "";
+
+function atualizarFiltro(input) {
+    const lista = document.getElementById("listaCidades");
+    busca = limpaAcentos(input.value.toLowerCase());
+    if (busca.length > 0) {
+        const filtradas = nomeCidades.filter(c => limpaAcentos(c.toLowerCase()).includes(busca));
+        atualizarLista(filtradas);
+        lista.style.display = "block";
+        lista.scrollTop = 0;
+    } else {
+        lista.style.display = "none";
+    }
+}
+
+// Enter vai para o primeiro da lista
+document.addEventListener("keyup", (e) => {
+    const filtro = document.getElementById("filtroCidade");
+    const lista = document.getElementById("listaCidades");
+
+    if (e.code === "Enter" && filtro.matches(":focus")) {
+        if (filtro.value != "") {
+            window.location.href = "/unidade/" + lista.children[0].innerText;
+        }
+    }
+});
+
+function pegarCidadesPorGet() {
+    fetch(urlPegarListaCidades)
+        .then(res => res.json())
+        .then(cidades => {
+            nomeCidades = cidades;
+            atualizarLista(nomeCidades);
+        })
+        .catch(err => console.error("Erro ao buscar cidades:", err));
+}
+
+function atualizarLista(cidades) {
+    const lista = document.getElementById("listaCidades");
+    lista.innerHTML = "";
+    cidades.forEach(cidade => {
+        const li = document.createElement("li");
+        li.textContent = cidade;
+        li.addEventListener("click", () => {
+            window.location.href = "/unidade/" + cidade;
+        });
+        lista.appendChild(li);
+    });
+}
+
+document.addEventListener("DOMContentLoaded", pegarCidadesPorGet);
+
+/* ── Gráfico de quedas + switches da unidade (extraído do template) ── */
+window.addEventListener("load", () => {
+    const anoAtual = new Date().getFullYear();
+    getSwitchesDaUnidade(intraCidade);
+    fazGraficoQntQuedasCidade(document.getElementById("chartQuedasPorCidade"), quedas, nomeCidade, anoAtual);
+});

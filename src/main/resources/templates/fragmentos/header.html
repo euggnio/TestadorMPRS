@@ -1,31 +1,56 @@
+<div th:fragment="header">
 
+    <link rel="stylesheet" type="text/css" th:href="@{/css/topbar.css?v=2}">
 
-<link rel="stylesheet" type="text/css" th:href="@{/css/dispositivos.css}">
-<div th:fragment="~{header :: header}">
-
-    <header>
-        <div>
-            <h2 style="display: flex; align-items: center; gap: 10px; margin: 0;">
-                <img src="/imagens/icone.png" width="64rem" height="64rem">
-                VIGIA MPRS
-                <span style="font-size: 0.5em" id="versao">v....🔥</span>
-            </h2>
-
-        </div>
-        <div class="menu">
-            <a href="/grafico">        Dados 📈</a>
-            <a href="/historicoQuedas">Quedas 🔎</a>
-            <a href="/configuracao">   Configuração 🔧</a>
-            <a href="/dispositivos">   Dispositivos 💻</a>
-            <a href="/cidades">        Unidades 📖</a>
-            <a href="/cidadesBanda">   Teste de Banda 🌐</a>
-            <script>
-                    fetch('/versao')
-                        .then(response => response.text())
-                        .then(data => {
-                            document.getElementById('versao').innerText = 'v.' + data.trim() + ' ❄️';
-                        });
-            </script>
-        </div>
+    <header class="topbar">
+        <span class="brand">
+            <img src="/imagens/icone.png" alt="logo">
+            VIGIA MPRS
+            <span id="versao">v....</span>
+        </span>
+        <nav class="nav">
+            <a th:href="@{/grafico}"
+               th:classappend="${paginaAtiva == 'grafico'} ? 'active' : ''">Dados</a>
+            <a th:href="@{/historicoQuedas}"
+               th:classappend="${paginaAtiva == 'historicoQuedas'} ? 'active' : ''">Quedas</a>
+            <a th:href="@{/configuracao}"
+               th:classappend="${paginaAtiva == 'configuracao'} ? 'active' : ''">Configuração</a>
+            <a th:href="@{/dispositivos}"
+               th:classappend="${paginaAtiva == 'dispositivos'} ? 'active' : ''">Dispositivos</a>
+            <a th:href="@{/cidades}"
+               th:classappend="${paginaAtiva == 'cidades'} ? 'active' : ''">Unidades</a>
+            <a th:href="@{/cidadesBanda}"
+               th:classappend="${paginaAtiva == 'cidadesBanda'} ? 'active' : ''">Teste de Banda</a>
+            <span class="topbar-actions">
+            <button th:if="${info != null}"  th:attr="data-info=${info}" onclick="showInfo(this.dataset.info)">ⓘ</button>
+            <button id="theme" class="theme-btn" type="button" title="Alternar tema" aria-label="Alternar tema">◐</button>
+        </span>
+        </nav>
+        <script>
+            (function () {
+                const salvo = localStorage.getItem("tema");
+                if (salvo) document.documentElement.setAttribute("data-theme", salvo);
+                const btn = document.getElementById("theme");
+                if (!btn || btn.dataset.bound) return;
+                btn.dataset.bound = "1";
+                btn.addEventListener("click", function () {
+                    const raiz = document.documentElement;
+                    const atual = raiz.getAttribute("data-theme")
+                        || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+                    const novo = atual === "dark" ? "light" : "dark";
+                    raiz.setAttribute("data-theme", novo);
+                    localStorage.setItem("tema", novo);
+                });
+            })();
+        </script>
+        <script>
+            fetch('/versao')
+                .then(response => response.text())
+                .then(data => {
+                    const versao = document.getElementById('versao');
+                    if (versao) versao.innerText = 'v.' + data.trim();
+                })
+                .catch(() => {});
+        </script>
     </header>
 </div>

@@ -2,11 +2,13 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="pt">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ERRO - Testador</title>
-    <link rel="stylesheet" type="text/css" href="/css/style.css">
-    <link rel="stylesheet" type="text/css" th:href="@{/style.css}">
-    <script src="/javascript.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" type="text/css" th:href="@{/css/topbar.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/estilo.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/error.css}">
+
     <script th:src="@{/javascript.js}"></script>
     <link rel="icon" type="image/x-icon" href="/imagens/favicon.ico">
 
@@ -14,7 +16,7 @@
 <body>
 
 <div th:replace="~{fragmentos/header :: header}"></div>
-<main >
+<main>
     <h1>Essa página provavelmente não existe</h1>
     <img th:src="@{/imagens/error.gif}" height="512" width="512" />
 </main>

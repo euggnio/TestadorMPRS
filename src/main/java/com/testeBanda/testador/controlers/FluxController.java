@@ -2,7 +2,7 @@ package com.testeBanda.testador.controlers;
 
 import com.testeBanda.testador.models.Queda;
 import com.testeBanda.testador.service.QuedaService;
-import com.testeBanda.testador.utils.DataAboutTest;
+import com.testeBanda.testador.service.TesterService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
@@ -15,12 +15,12 @@ import java.util.List;
 @Controller
 public class FluxController {
 
-    private final DataAboutTest dataAboutTest;
+    private final TesterService testerService;
     private final QuedaService quedaService;
 
     @Autowired
-    public FluxController(DataAboutTest dataAboutTest, QuedaService quedaService) {
-        this.dataAboutTest = dataAboutTest;
+    public FluxController(TesterService testerService, QuedaService quedaService) {
+        this.testerService = testerService;
         this.quedaService = quedaService;
     }
 
@@ -30,7 +30,7 @@ public class FluxController {
     public Flux<TestStatus> streamFlux() {
         return Flux.interval(Duration.ofSeconds(1))
                 .onBackpressureDrop()
-                .map(sequence -> new TestStatus(dataAboutTest.getCidadeEmTeste(), "0",dataAboutTest.isFlag()));
+                .map(sequence -> new TestStatus(testerService.getCidadeEmTeste(), "0",testerService.isIniciado()));
     }
 
     @GetMapping(path = "/novas_quedas", produces = MediaType.TEXT_EVENT_STREAM_VALUE)

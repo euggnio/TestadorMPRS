@@ -47,6 +47,7 @@ public class QuedaController {
         model.addAttribute("titulo", data);
         model.addAttribute("quedas", quedasDoDia);
         model.addAttribute("datas", listaDeDatas);
+        model.addAttribute("paginaAtiva", "historicoQuedas");
         return "historicoQuedas";
     }
 
@@ -62,6 +63,7 @@ public class QuedaController {
         model.addAttribute("titulo", data);
         model.addAttribute("quedas", quedasDoDia);
         model.addAttribute("datas", listaDeDatas);
+        model.addAttribute("paginaAtiva", "historicoQuedas");
         return "historicoQuedas";
     }
 
@@ -80,6 +82,7 @@ public class QuedaController {
         model.addAttribute("titulo", tituloString);
         model.addAttribute("quedas", quedasDoMes);
         model.addAttribute("datas", listaDeDatas);
+        model.addAttribute("paginaAtiva", "historicoQuedas");
 
         return "historicoQuedas";
     }

@@ -302,6 +302,16 @@ window.addEventListener('DOMContentLoaded', checksFaltaDeLuz);
 
 window.addEventListener('load', showMap);
 
+/* ── SSE: novas quedas em tempo real (extraído do template) ── */
+window.addEventListener('load', () => {
+    if (isToday()) {
+        const evntSrc = new EventSource("/novas_quedas");
+        evntSrc.onmessage = (event) => {
+            processaNovasQuedas(event);
+        };
+    }
+});
+
 //window.addEventListener('load', tempoForaDownAtual);
 
 

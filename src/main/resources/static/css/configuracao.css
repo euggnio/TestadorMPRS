@@ -1,0 +1,237 @@
+/* ============================================================
+   configuracao.css — Página de Configuração — ESPECÍFICO
+   Carregar: topbar.css → estilo.css → configuracao.css
+   Estrutura HTML intacta; aqui só estilos de texto, cores e
+   fontes adequados aos tokens do estilo.css (--bg/--surface/
+   --line/--ink/--mute/--accent/--ok/--bad/--warn/--track).
+   ============================================================ */
+
+.ngr-app {
+    max-width: 92%;
+    margin: 0 auto;
+    padding: 22px 18px 70px;
+    font-family: var(--sans);
+    color: var(--ink);
+}
+
+.ngr-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.ngr-title h1 { margin: 0; font-size: 1.8rem; font-weight: 600; }
+.ngr-title h1 span { color: var(--accent); }
+.ngr-title p { margin: 2px 0 0; color: var(--mute); }
+
+.ngr-status {
+    display: inline-block;
+    background: var(--warn-bg);
+    color: var(--warn);
+    border: 1px solid var(--warn);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: .82rem;
+    font-weight: 600;
+    margin-bottom: 14px;
+}
+.ngr-status.erro {
+    background: var(--bad-bg);
+    color: var(--bad);
+    border-color: var(--bad);
+}
+
+.ngr-tabs {
+    display: flex; gap: 6px;
+    background: var(--surface); padding: 6px;
+    border: 1px solid var(--line); border-radius: 14px;
+}
+.ngr-tab {
+    font-family: inherit; background: transparent; border: none;
+    color: var(--mute); font-weight: 600; font-size: .9rem;
+    padding: 9px 24px; border-radius: 10px; cursor: pointer;
+    transition: background .2s ease, color .2s ease;
+}
+.ngr-tab:hover { color: var(--ink); }
+.ngr-tab.active { background: var(--accent); color: var(--accent-ink); }
+
+.tabpane { display: none; }
+.tabpane.active { display: block; }
+
+.ngr-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 4px; padding: 22px; margin-bottom: 18px;
+}
+.ngr-card > h2 { margin: 0 0 6px; font-size: 1.15rem; }
+
+.ngr-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; }
+.ngr-stat { display: flex; flex-direction: column; }
+.ngr-stat-num { font-family: var(--mono); font-size: 1.7rem; font-weight: 600; color: var(--accent); }
+.ngr-stat-lbl { font-size: .8rem; color: var(--mute); }
+.ngr-divider { width: 1px; height: 44px; background: var(--line); }
+.ngr-hostinfo { display: flex; flex-wrap: wrap; gap: 16px 28px; }
+.field-inline label { display: block; font-size: .72rem; color: var(--mute); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+.field-inline span { font-weight: 600; }
+
+.form-card { display: none; }
+.form-card.open {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px 28px;
+}
+.form-card h2 { grid-column: 1 / -1; margin: 0 0 6px; font-size: 1.15rem; }
+.form-col h3 { margin: 0 0 12px; font-size: .9rem; color: var(--mute); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: .8rem; color: var(--mute); font-weight: 600; margin-bottom: 6px; }
+.field input, .field textarea {
+    width: 100%; box-sizing: border-box;
+    background: var(--track); border: 1px solid var(--line);
+    color: var(--ink); font-family: inherit;
+    padding: 10px 12px; border-radius: 4px; transition: border-color .2s ease;
+}
+.field input:focus, .field textarea:focus { outline: none; border-color: var(--accent); }
+.field input.erro-campo { border-color: var(--bad); }
+.field textarea { resize: vertical; }
+.field-hint { font-size: .72rem; color: var(--mute); margin-top: 4px; font-style: italic; }
+
+.check-field {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 12px; cursor: pointer; color: var(--ink);
+}
+.check-field input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+.form-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+
+.btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: inherit; font-size: .85rem; font-weight: 600;
+    border: none; border-radius: 4px; padding: 10px 16px;
+    cursor: pointer; transition: filter .2s ease, transform .1s ease;
+}
+.btn:hover { filter: brightness(1.1); }
+.btn:active { transform: translateY(1px); }
+.btn-sm { padding: 6px 12px; font-size: .78rem; }
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-danger { background: var(--bad); color: #fff; }
+.btn-ghost { background: var(--ok); color: #fff; }
+.btn-save { background: var(--accent); color: var(--accent-ink); }
+.btn-cancel-edit { background: var(--track); color: var(--mute); }
+
+.listbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.listbar h2 { margin: 0; font-size: 1.05rem; }
+.listbar .count { color: var(--accent); font-family: var(--mono); }
+.listbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.listbar input[type="text"],
+.listbar #search {
+    background: var(--track); border: 1px solid var(--line);
+    color: var(--ink); font-family: inherit;
+    padding: 9px 12px; border-radius: 4px; min-width: 220px;
+    width: auto; max-width: 100%;
+}
+
+/* ── Tabela (espelha o #dataTable do estilo.css para as duas
+   tabelas ficarem idênticas: hosts #dataTable e eventos
+   #dataTableEventos) ── */
+.ngr-table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+.ngr-table th {
+    background: var(--surface); color: var(--mute);
+    text-align: left; padding: 10px 14px; font-size: .68rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .08em; white-space: nowrap;
+    border-bottom: 1px solid var(--line);
+}
+.ngr-table td { padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: middle; color: var(--ink); background: var(--surface); }
+.ngr-table tbody tr { transition: background .15s; }
+.ngr-table tbody tr:hover td { background: var(--track); }
+.ngr-table a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.ngr-table a:hover { text-decoration: underline; }
+
+/* Hover da tabela de hosts precisa de especificidade de id
+   (o estilo.css define #dataTable tbody td com background) */
+#dataTable tbody tr:hover td { background: var(--track); }
+
+.rede-cell { font-family: var(--mono); font-size: .82rem; color: var(--accent); }
+.vlan-badge {
+    display: inline-block; background: var(--warn-bg); color: var(--warn);
+    border: 1px solid var(--warn); border-radius: 50px;
+    padding: 2px 10px; font-size: .78rem; font-weight: 600;
+    cursor: default; position: relative;
+}
+.vlan-badge[data-vlans]:hover::after {
+    content: attr(data-vlans); position: absolute; bottom: 100%; left: 50%;
+    transform: translateX(-50%); background: var(--surface);
+    border: 1px solid var(--line); border-radius: 6px;
+    padding: 6px 10px; font-size: .75rem; color: var(--ink);
+    white-space: nowrap; z-index: 10; margin-bottom: 6px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.4);
+}
+.vlan-badge.sem-vlans { background: var(--track); color: var(--mute); border-color: var(--line); }
+
+.cfg-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+.cfg-badge {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    font-size: .7rem; font-weight: 600; white-space: nowrap;
+}
+.cfg-badge.ativo { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+.cfg-badge.inativo { display: none; }
+
+.actions-cell { white-space: nowrap; }
+.row-actions { display: flex; gap: 6px; }
+
+.ngr-empty { text-align: center; color: var(--mute); padding: 20px 0; }
+
+/* Linha expandida */
+.expand-row { display: none; }
+.expand-row.aberto { display: table-row; }
+.expand-row td {
+    padding: 0 !important; border-top: 1px solid var(--line) !important;
+    background: var(--track);
+}
+.expand-content {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px 24px; padding: 18px 16px;
+}
+.expand-section h4 {
+    margin: 0 0 10px; font-size: .75rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .5px; color: var(--accent);
+    padding-bottom: 6px; border-bottom: 1px solid var(--line);
+}
+.expand-section .field { margin-bottom: 10px; }
+.expand-section .field label { font-size: .72rem; margin-bottom: 4px; }
+.expand-section .field input {
+    padding: 8px 10px; font-size: .82rem;
+    background: var(--track); border: 1px solid var(--line);
+    border-radius: 4px; color: var(--ink); width: 100%; box-sizing: border-box;
+}
+.expand-section .field input:focus { border-color: var(--accent); outline: none; }
+.expand-section .field input.erro-campo { border-color: var(--bad); }
+.expand-section .check-field { margin-bottom: 8px; font-size: .82rem; }
+.expand-actions {
+    grid-column: 1 / -1; display: flex; gap: 10px;
+    padding-top: 8px; border-top: 1px solid var(--line);
+}
+
+.host-link-cell { display: flex; align-items: center; gap: 6px; }
+.host-link-cell .nome-text { font-weight: 600; color: var(--ink); }
+
+/* ── Responsivo ── */
+@media only screen and (max-width: 720px) {
+    .ngr-app { padding: 16px 12px 48px; }
+
+    .ngr-title h1 { font-size: 1.4rem; }
+
+    .ngr-tabs { width: 100%; }
+    .ngr-tab { flex: 1; padding: 9px 12px; }
+
+    .ngr-summary { gap: 14px; }
+    .ngr-divider { display: none; }
+
+    .listbar input[type="text"],
+    .listbar #search { min-width: 0; width: 100%; }
+
+    .expand-content { grid-template-columns: 1fr; }
+}

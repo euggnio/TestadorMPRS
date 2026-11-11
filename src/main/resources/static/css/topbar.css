@@ -1,0 +1,121 @@
+/* ============================================================
+   topbar.css — barra de navegação compartilhada (fragmento header)
+   Carregado de dentro do fragmento, em todas as páginas.
+   Usa tokens globais (--surface/--ink/--line/--mute/--track)
+   definidos pelo estilo.css de cada página.
+   ============================================================ */
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 18px;
+    background: var(--surface, #151a21);
+    color: var(--ink, #e8ebf0);
+    border-bottom: 1px solid var(--line, #262d37);
+    transition: color 1s ease-out, background-color 1s ease-out;
+}
+
+.topbar .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ink, #e8ebf0);
+}
+
+.brand img {
+    width: 48px;
+    height: 48px;
+    display: block;
+}
+
+.topbar .brand #versao {
+    font-family: var(--mono, "IBM Plex Mono", monospace);
+    font-size: 0.62rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    color: var(--mute, #8b94a3);
+    background: none;
+    padding: 0;
+    border-radius: 0;
+}
+
+.topbar .nav a {
+    color: var(--mute, #8b94a3);
+    font-size: 1.1rem;
+    font-weight: 500;
+    padding: 6px 10px;
+    border-radius: 4px;
+}
+
+.topbar .nav a:hover {
+    color: var(--ink, #e8ebf0);
+    background: var(--track, #222a35);
+    text-decoration: none;
+}
+
+.topbar .nav a.active {
+    color: var(--ink, #e8ebf0);
+    font-weight: 700;
+    border-bottom: 2px solid var(--ink, #e8ebf0);
+    border-radius: 0;
+    padding-bottom: 4px;
+    background: var(--track, #222a35);
+}
+
+.topbar .infoBtn {
+    position: static;
+    width: 20px;
+    height: 20px;
+    z-index: auto;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.12s ease;
+    margin-right: 4px;
+}
+
+.topbar .infoBtn:hover {
+    opacity: 1;
+}
+
+.topbar .theme-btn {
+    background: none;
+    border: 1px solid transparent;
+    color: var(--ink, #e8ebf0);
+    font-size: 1rem;
+    line-height: 1;
+    padding: 6px 8px;
+    border-radius: 4px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.topbar .theme-btn:hover {
+    color: var(--ink, #e8ebf0);
+    background: var(--track, #222a35);
+}
+
+.topbar .theme-btn:focus-visible {
+    outline: 2px solid var(--accent, #7b8cff);
+    outline-offset: 1px;
+}
+
+@media only screen and (max-width: 720px) {
+    .topbar {
+        justify-content: center;
+        padding: 8px 12px;
+    }
+
+    .topbar .brand {
+        font-size: 0.95rem;
+    }
+
+    .topbar .nav a {
+        font-size: 0.74rem;
+        padding: 5px 7px;
+    }
+}

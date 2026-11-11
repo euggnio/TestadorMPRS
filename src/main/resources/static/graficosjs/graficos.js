@@ -185,7 +185,7 @@ function graficoAlertasCidades(){
 
     var option = {
         title: { text: 'Quedas por Cidade' },
-        textStyle: { fontFamily: 'Nunito, Microsoft YaHei, sans-serif' },
+        textStyle: { fontFamily: 'IBM Plex Sans, Microsoft YaHei, sans-serif' },
         tooltip: {
             trigger: 'axis',
             axisPointer: { type: 'shadow' },
@@ -245,7 +245,7 @@ function graficoRelacaoQuedasEnergia(){
     let optionEnergia = {
         color: ['#FF4500', '#1e840e'],
         title: { text: 'Relação Quedas por Energia', left: 'center' },
-        textStyle: { fontFamily: 'Nunito, Microsoft YaHei, sans-serif' },
+        textStyle: { fontFamily: 'IBM Plex Sans, Microsoft YaHei, sans-serif' },
         tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
         legend: { top: '5%', left: 'center' },
         series: [
@@ -313,7 +313,7 @@ function atualizarGraficoIndisponibilidade() {
     const chartIndisp = echarts.init(document.getElementById('chart-indisponibilidade'));
     var option = {
         title: { text: 'Disponibilidade por Cidade (%) - ' + mes, left: 'center' },
-        textStyle: { fontFamily: 'Nunito, Microsoft YaHei, sans-serif' },
+        textStyle: { fontFamily: 'IBM Plex Sans, Microsoft YaHei, sans-serif' },
         tooltip: {
             trigger: 'axis', formatter: '{b} : {c}%', axisPointer: {type: 'shadow'},
             textStyle: { fontWeight: 'bolder', color: '#222831' }
@@ -350,7 +350,7 @@ function atualizarGraficoIndisponibilidade() {
     var contadorIDMOK = valores.filter(item => item > 99.4).length;
     port2 = {
         tooltip: { trigger: 'item', formatter: '{a} <br/>{b}: {c} ({d}%)' },
-        textStyle: { fontFamily: 'Nunito, Microsoft YaHei, sans-serif' },
+        textStyle: { fontFamily: 'IBM Plex Sans, Microsoft YaHei, sans-serif' },
         legend: { data: ['Média OK', 'Média NOK', 'OK', 'NOK'] },
         series: [
             {
@@ -432,7 +432,7 @@ function graficoDeQuedasMesDia() {
             subtext: 'Passe o mouse para ver o Top 10 Cidades',
             left: 'center'
         },
-        textStyle: { fontFamily: 'Nunito, Microsoft YaHei, sans-serif' },
+        textStyle: { fontFamily: 'IBM Plex Sans, Microsoft YaHei, sans-serif' },
         tooltip: {
             trigger: 'axis',
             axisPointer: { type: 'cross' },
@@ -638,7 +638,7 @@ function graficoImpacto() {
         },
 
         textStyle: {
-            fontFamily: 'Nunito, Microsoft YaHei, sans-serif'
+            fontFamily: 'IBM Plex Sans, Microsoft YaHei, sans-serif'
         },
 
         tooltip: {

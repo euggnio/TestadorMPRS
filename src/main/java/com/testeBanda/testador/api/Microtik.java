@@ -3,7 +3,6 @@ package com.testeBanda.testador.api;
 import com.testeBanda.testador.models.Cidades;
 import com.testeBanda.testador.service.CidadeService;
 import com.testeBanda.testador.utils.Calculos;
-import com.testeBanda.testador.utils.DataAboutTest;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import me.legrange.mikrotik.ApiConnection;
@@ -24,82 +23,79 @@ public class Microtik {
     public String senha;
     @Value("${testador.usuario}")
     public String usuario;
-    public boolean testarFalha = false;
-    public boolean desligar;
     @Autowired
     private CidadeService cidadeService;
-    @Autowired
-    private DataAboutTest dataAboutTest;
 
+    @Value("${testador.porcentagemBanda}")
+    private double porcentagem;
 
+    public boolean testarFalha = false;
+    public boolean emTeste = false;
+    public boolean desligar = false;
+    private String cidadeEmTeste = "@END";
+
+    //Class única resonsável pelo teste, acima dele o service que gerencia e o controller que liga.
     public void testar(String cidadeId) {
-        log.info("== Iniciando teste de banda == ");
+        log.info("MICROTIK == Iniciando processo de teste de banda == ");
+        emTeste = true;
+        try (ApiConnection api = ApiConnection.connect(this.ip);){
+            List<Cidades> cidades;
+            cidades = (cidadeId == null || cidadeId.isEmpty()) ?
+                    cidadeService.findAll() : List.of(cidadeService.findById(cidadeId));
 
-        List<Cidades> cidades;
-        cidades = ( cidadeId == null || cidadeId.isEmpty()) ?
-                cidadeService.findAll() : List.of(cidadeService.findById(cidadeId));
+            if ( testarFalha ) {
+                log.info("MICROTIK == Teste das unidades que falharam habilitado == ");
+                cidades.removeIf(cidades1 -> cidades1.checkTesteBanda);
+            }
 
-        if(testarFalha) {
-            log.info(" == Teste das unidades falhas == ");
-            cidades.removeIf(cidades1 -> cidades1.checkTesteBanda);
-        }
 
-        try {
-            log.info(" == Iniciando conexão no testador: " + this.ip + " == ");
-            ApiConnection api = ApiConnection.connect(this.ip);
+            log.info("MICROTIK == Iniciando conexão no testador: " + this.ip + " == ");
             api.login(usuario, senha);
-            for (Cidades hostEmTeste : cidades) {
 
-                if (hostEmTeste.nome.isEmpty() || desligar) {
-                    log.info((desligar ? " == Solictado parada do teste == " : " == Limite de teste atingido =="));
-                    dataAboutTest.setCidadeEmTeste("@END");
-                    desligar = false;
+            for (Cidades hostEmTeste : cidades) {
+                if ( hostEmTeste.nome.isEmpty() || desligar ) {
+                    log.info((desligar ? "MICROTIK == Solictado parada do teste == " : " == Limite de teste atingido =="));
+                    desligarTeste();
                     break;
-                }
-                else if(hostEmTeste.getConfig().bloquearTesteBanda){
-                    log.info(" == Host {} bloqueado para teste == " , hostEmTeste.nome);
+                } else if ( hostEmTeste.getConfig().bloquearTesteBanda ) {
+                    log.info("MICROTIK == Host {} bloqueado para teste == ", hostEmTeste.nome);
                 }
                 //inicia processo de teste
                 else {
                     try {
-                        dataAboutTest.setCidadeEmTeste(hostEmTeste.nome);
-                        log.info(" == Iniciado teste em " + hostEmTeste.nome + " == ");
-//                        if(hostEmTeste.getVelocidadeInteger() >= 50){
-                            testarHosts(hostEmTeste,api);
-//                        }
-//                        else
-//                        {
-//                            System.out.println(" -- Testando banda de 20mb, ambos os lados.");
-//                            result = testarAmbosLados(hostEmTeste, api);
-//                            Calculos.CorrigirTesteResTesteBanda(hostEmTeste, result);
-//
-//                        }
-                        log.info(" == Teste finalizado, resultado: " + hostEmTeste.ultimoTesteBanda);
-                    }
-                    catch (Exception e) {
-                        log.error(" -- Erro ao testar {} ({}): {}", hostEmTeste.nome, hostEmTeste.ip, e.getMessage());
+                        cidadeEmTeste = hostEmTeste.nome;
+                        log.info("MICROTIK == Iniciado teste em " + hostEmTeste.nome + " == ");
+                        testarHosts(hostEmTeste, api);
+                        log.info("MICROTIK == Teste finalizado, resultado: " + hostEmTeste.ultimoTesteBanda);
+                    } catch (Exception e) {
+                        log.error("MICROTIK -- Erro ao testar {} ({}): {}", hostEmTeste.nome, hostEmTeste.ip, e.getMessage());
                         hostEmTeste.checkTesteBanda = false;
                         hostEmTeste.ultimoTesteBanda = " Erro no ultimo teste ";
-                    }finally {
+                    } finally {
                         cidadeService.salvarDadosHost(hostEmTeste);
-                        dataAboutTest.setCidadeEmTeste("@END");
                     }
                 }
             }
-            api.close();
         } catch (Exception e) {
-            log.error("Erro geral na conexão com o roteador: {}", e.getMessage());
+            log.error("MICROTIK == Erro geral na conexão com o roteador: {}", e.toString());
+        } finally {
+            desligarTeste();
         }
-        testarFalha = false;
-        dataAboutTest.setCidadeEmTeste("@END");
     }
 
-    public List<Map<String, String>> testarTransmit(Cidades host, ApiConnection api) throws MikrotikApiException {
+    private List<Map<String, String>> testarTransmit(Cidades host, ApiConnection api) throws MikrotikApiException {
         return executarBandwidthTest(host, api, "transmit");
     }
 
-    public List<Map<String, String>> testarReceive(Cidades host, ApiConnection api) throws MikrotikApiException {
+    private List<Map<String, String>> testarReceive(Cidades host, ApiConnection api) throws MikrotikApiException {
         return executarBandwidthTest(host, api, "receive");
+    }
+
+    private void desligarTeste(){
+        cidadeEmTeste = "@END";
+        desligar = false;
+        testarFalha = false;
+        emTeste = false;
     }
 
     private List<Map<String, String>> executarBandwidthTest(Cidades host, ApiConnection api, String direction) throws MikrotikApiException {
@@ -116,11 +112,10 @@ public class Microtik {
         return api.execute(cmd);
     }
 
-    //todo viavel colocar a porcentagem aceitavel no properties 0.91 = 9%?
     private void testarHosts(Cidades hostEmTeste, ApiConnection api) throws MikrotikApiException {
         double rx = Calculos.calcularMedia(testarTransmit(hostEmTeste,api),"tx-total-average");
         double tx = Calculos.calcularMedia(testarReceive(hostEmTeste,api),"rx-total-average");
-        double velocidadeAceitavel =hostEmTeste.getVelocidadeInteger() * 0.86;
+        double velocidadeAceitavel = hostEmTeste.getVelocidadeInteger() * porcentagem;
         hostEmTeste.checkTesteBanda = (rx >= velocidadeAceitavel && tx >= velocidadeAceitavel);
         hostEmTeste.ultimoTesteBanda = "RX: " + String.format("%.3f", rx) + " | " + "TX: " + String.format("%.3f", tx);
     }

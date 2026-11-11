@@ -30,4 +30,10 @@ public class Resultados {
         return this.dataTeste.getDayOfMonth() + "/" + this.dataTeste.getMonthValue();
 
     }
+
+    public String getDataFormatada(){
+        return String.format("%02d/%02d/%04d %02d:%02d",
+                dataTeste.getDayOfMonth(), dataTeste.getMonthValue(), dataTeste.getYear(),
+                dataTeste.getHour(), dataTeste.getMinute());
+    }
 }

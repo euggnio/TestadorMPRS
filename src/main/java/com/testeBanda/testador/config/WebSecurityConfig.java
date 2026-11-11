@@ -55,7 +55,7 @@ public class WebSecurityConfig {
     WebSecurityCustomizer webSecurityCustomizer() {
         return (web -> web.ignoring()
                 .requestMatchers(
-                        "/style.css"
+                        "/css/**"
                         ,"/pegarGraficoSmoke/*"
                         ,"/static/**"
                         ,"/imagens/**"
@@ -71,7 +71,6 @@ public class WebSecurityConfig {
                         "/javascript.js",
                         "/graficosjs/**",
                         "/graficosCalendario.js",
-                        "/graficos2.css",
                         "/favicon.ico"
                 ));
     }

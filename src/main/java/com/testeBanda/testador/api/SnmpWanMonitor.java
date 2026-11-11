@@ -43,11 +43,15 @@ public class SnmpWanMonitor {
     @Value("#{'${snmp.interfaceWanID}'.split(',')}")
     private List<String> nomesInterfaces;
 
+
+
     private Snmp snmp;
 
     private static final OID OID_IF_NAME = new OID("1.3.6.1.2.1.31.1.1.1.1");
     private static final OID OID_IN = new OID("1.3.6.1.2.1.31.1.1.1.6");
     private static final OID OID_OUT = new OID("1.3.6.1.2.1.31.1.1.1.10");
+    private static final OID OID_CPU_MIN = new OID("1.3.6.1.2.1.25.3.3.1.2.1");
+    private static final OID OID_UPTIME = new OID("1.3.6.1.2.1.1.3.0");
 
     // cache ip -> ifIndex WAN
     //Utilizamos o cache para n ficar identificando a interface, diminuindo o numero de requisiçoes
@@ -57,25 +61,30 @@ public class SnmpWanMonitor {
     private final Map<String,Long> lastTx = new ConcurrentHashMap<>();
     private final Map<String,Long> lastTime = new ConcurrentHashMap<>();
 
-    //Incrivel contador para a média de tráfego.
-    @Value("${snmp.ciclos}")
-    private int maxCiclos;
+
 
     public List<ResultadosSnmp> resultados = new ArrayList<>();
     @Autowired
-    public SnmpWanMonitor(CidadeService cidadeService, HttpClient httpClient) {
-
+    public SnmpWanMonitor(CidadeService cidadeService,
+                          HttpClient httpClient,
+                          @Value("${snmp.ciclosHistorico}") int maxCiclosHistorico,
+                          @Value("${snmp.ciclos}") int maxCiclos)
+    {
         this.httpClient = httpClient;
         List<Cidades> cidades = cidadeService.findAll();
-        if(notDoSnmp){
-            return;
-        }
+        if(notDoSnmp){return;}
         for (Cidades cidade : cidades) {
+            System.out.println("CONFIGURAÇÕES DO MONITOR:");
+            System.out.println("maxCiclos: " + maxCiclos);
+            System.out.println("maxCiclosHistorico: " + maxCiclosHistorico);
             resultados.add(new ResultadosSnmp(cidade.getIp(),
                     cidade.getVelocidadeInteger(),
                     cidade.getSmokeID(),
                     cidade.getConfig().getInterfaceWanID(),
-                    cidade.getConfig().getInterfaceLanID()));
+                    cidade.getConfig().getInterfaceLanID(),
+                    maxCiclosHistorico,
+                    maxCiclos
+            ));
         }
         this.recheckCounter = this.recheckWanIndexCacheCicles;
         this.init();
@@ -155,15 +164,19 @@ public class SnmpWanMonitor {
     }
 
     // ------------------------
-    // GET RX TX
+    // GET RX TX UPTIME CPUMINAVERAGE
     // ------------------------
-    private void getTraffic(ResultadosSnmp data, int index) throws Exception {
+    private void getSnmpData(ResultadosSnmp data, int index) throws Exception {
         OID in = new OID(OID_IN).append(index);
         OID out = new OID(OID_OUT).append(index);
+        OID cpu = new OID(OID_CPU_MIN);
+        OID Uptime = new OID(OID_UPTIME);
 
         PDU pdu = new PDU();
         pdu.add(new VariableBinding(in));
         pdu.add(new VariableBinding(out));
+        pdu.add(new VariableBinding(cpu));
+        pdu.add(new VariableBinding(Uptime));
 
         pdu.setType(PDU.GET);
 
@@ -180,6 +193,8 @@ public class SnmpWanMonitor {
 
         long rx = response.get(0).getVariable().toLong();
         long tx = response.get(1).getVariable().toLong();
+        String cpuMin = response.get(2).getVariable().toString().toLowerCase();
+        String uptime = response.get(3).getVariable().toString().toLowerCase();
 
         if(lastRx.containsKey(data.getIp())){
 
@@ -195,18 +210,17 @@ public class SnmpWanMonitor {
             double rxMbps = (deltaRx*8.0)/(deltaTime*1000);
             double txMbps = (deltaTx*8.0)/(deltaTime*1000);
 
-            if ( data.getDados().size() > maxCiclos ){
-                data.removerDados();
-            }
-                data.somarDados();
-                data.adicionaDados(new double[]{rxMbps,txMbps});
+                data.ajustarPilha();
 
-            }
-
+                data.adicionaDados(
+                        new double[]{rxMbps,txMbps}
+                        ,cpuMin
+                        ,uptime);
+                data.calcularMediaEAtualizarHistorico();
+        }
         lastRx.put(data.getIp(), rx);
         lastTx.put(data.getIp(),tx);
         lastTime.put(data.getIp(),System.currentTimeMillis());
-
     }
 
     // LOOP
@@ -253,9 +267,9 @@ public class SnmpWanMonitor {
                         return;
                     }
 
-                    getTraffic(resultado, wanIndexCache.get(resultado.getIp()));
+                    getSnmpData(resultado, wanIndexCache.get(resultado.getIp()));
                 } catch (Exception e) {
-                    log.error("ERRO ao pegar trafego de IP {}: {}", resultado.getIp(), e.getMessage());
+                    log.debug("ERRO ao pegar dados SNMP : " + e.getMessage());
                 }
             });
     }

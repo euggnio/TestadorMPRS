@@ -2,69 +2,75 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="pt">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Unidades - Testador</title>
-    <link rel="stylesheet" type="text/css" href="/css/style.css">
-    <link rel="stylesheet" type="text/css" th:href="@{/style.css}">
-    <script src="/javascript.js"></script>
+    <link rel="stylesheet" type="text/css" th:href="@{/css/topbar.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/estilo.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/cidades.css}">
     <script th:src="@{/javascript.js}"></script>
     <link rel="icon" type="image/x-icon" href="/imagens/favicon.ico">
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body>
 <div id="loader">
     <div class="spinner"></div>
 </div>
 <div th:replace="~{fragmentos/header :: header}"></div>
-<main>
+<main class="page">
+    <h3>Unidades</h3>
     <div class="searcher">
-        <input type="text" id="search" placeholder="Digite nome/ramal/sigla da cidade para filtrar..." onkeyup="filterTable()">
-        <button onclick="AtualizaTodos()">Atualizar Gráficos (+5min)</button>
+        <input type="text" id="search" placeholder="Filtrar por nome, ramal ou sigla..." onkeyup="filterTable()">
+        <button id="atualizarSmoke" onclick="AtualizaTodos()">Atualizar Gráficos (+5min)</button>
     </div>
-    <table class="city" id="dataTable" style="border-collapse: separate; width:95% !important; border:none;">
-        <thead>
+    <div class="table-wrap">
+        <table class="city" id="dataTable">
+            <thead>
             <tr class="linha">
                 <th>Unidade</th>
                 <th>Informações</th>
                 <th>Quedas</th>
                 <th>Smoke</th>
             </tr>
-        </thead>
-        <tbody>
-        <tr th:each="cidade : ${cidades}" class="linha">
-            <td><a target="_blank" th:href="@{/unidade/{nome}(nome=${cidade.nome})}" th:text="${cidade.nome}"></a></td>
+            </thead>
+            <tbody>
+            <tr th:each="cidade : ${cidades}" class="linha">
+                <td><a target="_blank" th:href="@{/unidade/{nome}(nome=${cidade.nome})}" th:text="${cidade.nome}"></a></td>
 
-            <td th:data-intra="${cidade.intra}" class="conteudo-container">
-                <button th:id="${cidade.intra}" th:attr="onclick='contatosIntra(this)'" class="intra-btn">C</button>
-                <div class="info-grid">
-                    <span class="info-label">Sigla</span>
-                    <span class="info-value" th:text="${cidade.codigo}">COD</span>
-                    <span class="info-label">Velocidade</span>
-                    <span class="info-value" th:text="${cidade.velocidade}">100 Mbps</span>
-                    <span class="info-label">Subrede</span>
-                    <span class="info-value subnet"
-                          th:text="${cidade.ip.substring(0, cidade.ip.length() - 1) + '0 /' + cidade.notacao}">10.0.0.0/24</span>
-                    <span class="info-label">Intra</span>
-                    <a class="info-value info-link"
-                       th:href="'https://intra.mp.rs.gov.br/site/promotorias/' + ${cidade.intra}"
-                       th:text="${cidade.intra}"
-                       target="_blank" rel="noopener noreferrer">codigo</a>
-                </div>
-                <div class="ctc"></div>
-            </td>
+                <td th:data-intra="${cidade.intra}" class="conteudo-container">
+                    <button th:id="${cidade.intra}" th:attr="onclick='contatosIntra(this)'" class="intra-btn">C</button>
+                    <div class="info-grid">
+                        <span class="info-label">Sigla</span>
+                        <span class="info-value" th:text="${cidade.codigo}">COD</span>
+                        <span class="info-label">Velocidade</span>
+                        <span class="info-value" th:text="${cidade.velocidade}">100 Mbps</span>
+                        <span class="info-label">Subrede</span>
+                        <span class="info-value subnet"
+                              th:text="${cidade.ip.substring(0, cidade.ip.length() - 1) + '0 /' + cidade.notacao}">10.0.0.0/24</span>
+                        <span class="info-label">Intra</span>
+                        <a class="info-value info-link"
+                           th:href="'https://intra.mp.rs.gov.br/site/promotorias/' + ${cidade.intra}"
+                           th:text="${cidade.intra}"
+                           target="_blank" rel="noopener noreferrer">codigo</a>
+                    </div>
+                    <div class="ctc"></div>
+                </td>
 
-            <td>
-                <div class="calendarioUnidades" th:value="${cidade.nagiosID}"></div>
-            </td>
+                <td>
+                    <div class="calendarioUnidades" th:value="${cidade.nagiosID}"></div>
+                </td>
 
-            <td class="smokeUnidades" th:value="${cidade.smokeID}">
-                <img th:src="'http://linux61.mp.rs.gov.br/smokeping/images/'+${!#strings.isEmpty(cidade.smokeID) ? cidade.smokeID.charAt(0) : ''}+'/'+ ${cidade.smokeID} +'_last_10800.png?'+${#dates.createNow().getTime()}"
-                     alt="Gráfico Smoke" style="width: 28vw; max-height: 240px; object-fit: cover;">
-                <button th:attr="onclick=|reloadSmoke('${cidade.smokeID}')|" >Atualizar</button>
-            </td>
+                <td class="smokeUnidades" th:value="${cidade.smokeID}">
+                    <img th:src="'http://linux61.mp.rs.gov.br/smokeping/images/'+${!#strings.isEmpty(cidade.smokeID) ? cidade.smokeID.charAt(0) : ''}+'/'+ ${cidade.smokeID} +'_last_10800.png?'+${#dates.createNow().getTime()}"
+                         alt="Gráfico Smoke">
+                    <button th:attr="onclick=|reloadSmoke('${cidade.smokeID}')|" >Atualizar</button>
+                </td>
 
-        </tr>
-        </tbody>
-    </table>
+            </tr>
+            </tbody>
+        </table>
+    </div>
     <script type="text/javascript" th:inline="javascript">
         const quedas = /*[[${quedas}]]*/ null;
     </script>

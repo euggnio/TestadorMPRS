@@ -1,0 +1,218 @@
+/* ============================================================
+   unidade.css — Página da Unidade (detalhe da cidade)
+   Carregar: topbar.css → estilo.css → unidade.css → dispositivos.css
+   Regras de tabela escopadas em #dataTable para não afetar a
+   seção de dispositivos embutida (.tabela-categoria); o body
+   centraliza a página inteira como o style.css antigo fazia.
+   ============================================================ */
+
+/* ── Centralização geral da página (era body do style.css) ── */
+body {
+    text-align: center;
+}
+
+th{
+    background-color: #0f172a !important;
+    font-weight: bold !important;
+
+}
+
+/* ── Gráficos b2/b4: célula branca, sem folga sob o título ──
+   #dataTable + id: vence o padding de #dataTable td (estilo.css) */
+#dataTable #graficoCacti,
+#dataTable #graficoSmoke,
+#dataTable #celulaQuedas {
+    padding-top: 0;
+    vertical-align: top;
+    overflow: hidden;
+}
+/* Mesmos dois gráficos no mesmo tamanho (coluna direita, no fim) */
+#dataTable #graficoCacti img,
+#dataTable #graficoSmoke img {
+    display: block;
+    width: 90%;
+    object-fit: contain;
+    margin: 0 auto;
+    background: #FFFFFF;
+    border-radius: 10px;
+    margin-top: 2em;
+}
+
+/* ── Tabela principal: 90% da página, 2 colunas de 50% cada ── */
+#dataTable.city-auto {
+    width: 90%;
+    margin: 20px auto;
+    table-layout: fixed;
+    border: 2px solid var(--surface);
+    white-space: normal;
+}
+#dataTable th,
+#dataTable td {
+    width: 50%;
+    text-align: center;
+    white-space: normal;
+}
+/* Tabela de dados ocupa 100% da coluna */
+#dataTable > tbody > tr > td > table {
+    width: 100%;
+    margin: 0 auto;
+}
+#dataTable .dadosUnidade tr {
+    border-bottom: 1px solid var(--line);
+}
+#dataTable .dadosUnidade td {
+    padding: 6px;
+}
+#dataTable .dadosUnidade tr:last-child {
+    border-bottom: none;
+}
+/* Células th dentro do corpo ("Calendário de Quedas"/"SMOKE") —
+   imita o th global do style.css (só o thead th tem estilo no estilo.css) */
+#dataTable tbody > tr > th {
+    color: var(--ink);
+    background: var(--surface);
+    font-weight: 600;
+    letter-spacing: .3px;
+}
+
+/* ── Cabeçalho flex (era .centro do style.css) ── */
+.centro {
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+}
+.centro h2 {
+    margin: 23px 0 3px;
+}
+
+/* ── Links [link] (era bloco <style> inline) ──
+   #dataTable + classe: vence #dataTable tbody a do estilo.css ── */
+#dataTable .links {
+    text-decoration: none;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+/* ── Filtro de cidades (era inline + input global do style.css) ── */
+.filtro-wrap {
+    white-space: nowrap;
+}
+#filtroCidade {
+    margin-top: 20px;
+    width: 17em;
+    padding: 8px;
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-radius: 5px;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: .95rem;
+    outline: none;
+}
+#filtroCidade:focus {
+    border-color: var(--accent);
+}
+#filtroCidade::placeholder {
+    color: var(--mute);
+}
+
+/* Lista suspensa (era .listaCidades verde fixo #11bc7a) */
+.listaCidades {
+    height: 150px;
+    overflow-y: auto;
+    padding-left: 0;
+    width: 17em;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    list-style: none;
+    display: none;
+    position: absolute;
+    background: var(--surface);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+    z-index: 100;
+}
+.listaCidades li {
+    border-bottom: 1px dotted var(--line);
+    font-weight: 600;
+    padding: 8px;
+    cursor: pointer;
+    color: var(--ink);
+}
+.listaCidades li:hover {
+    background: var(--track);
+}
+
+/* ── Botões de ação ── */
+.ligarTeste {
+    width: 9em;
+    background-color: var(--ok);
+}
+#btnListaSW {
+    width: 9em;
+    background-color: var(--ok);
+}
+
+/* ── Spinner do teste (era .loader global do style.css) ── */
+#rodando.loader {
+    display: inline-block;
+    width: 2em;
+    height: 2em;
+    border: 5px solid var(--track);
+    border-bottom-color: var(--accent);
+    border-radius: 50%;
+    box-sizing: border-box;
+    vertical-align: middle;
+    animation: unidade-rotation 1s linear infinite;
+}
+@keyframes unidade-rotation {
+    to { transform: rotate(360deg); }
+}
+
+/* ── Lista de switches (era .listOfSwitches do style.css) ── */
+#dataTable .listOfSwitches {
+    margin: auto;
+    width: 400px;
+    position: absolute;
+    z-index: 9999;
+    border-radius: 5px;
+}
+#dataTable .listOfSwitches .switchName {
+    font-size: .8em;
+}
+#dataTable .listOfSwitches tr {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 5px;
+}
+#dataTable .listOfSwitches tr td:nth-child(1) {
+    width: 7em;
+}
+#dataTable .listOfSwitches tr td:nth-child(2) {
+    width: auto;
+    padding: 6px;
+    min-width: 20em;
+}
+.hideList {
+    display: none;
+}
+
+/* ── Gráfico de quedas (era inline + font Nunito do style.css) ── */
+#chartQuedasPorCidade {
+    width: 100%;
+    height: 300px;
+    margin: auto;
+    font-family: var(--sans);
+}
+/* !important: o ECharts aplica font inline no tooltip */
+#chartQuedasPorCidade > div:last-child {
+    padding: 10px 18px !important;
+    font: 14px / 21px var(--sans) !important;
+}
+
+/* ── Utilitários (era style="…" no HTML) ── */
+.valor-destaque {
+    font-size: 1.1em;
+}
+.ajuda-cursor {
+    cursor: help;
+}

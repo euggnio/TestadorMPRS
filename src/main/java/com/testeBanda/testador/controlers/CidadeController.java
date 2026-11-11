@@ -68,6 +68,7 @@ public class CidadeController {
         model.addAttribute("cacti", cacti);
         model.addAttribute("cidade", cidade);
         model.addAttribute("dispositivos", cidade.getDispositivos());
+        model.addAttribute("paginaAtiva", "cidades");
         return "unidade";
     }
 
@@ -75,6 +76,7 @@ public class CidadeController {
     public String testes(Model model) throws IOException, InterruptedException {
         List<Cidades> cidades = cidadeService.findAll();
         nagiosAPI.preencherCoordenadas(cidades);
+        model.addAttribute("paginaAtiva", "historicoQuedas");
         return "historicoQuedas";
     }
 
@@ -218,6 +220,7 @@ public class CidadeController {
     public String cidadesBanda(Model model) {
         List<Cidades> cidades = cidadeService.findAll();
         model.addAttribute("cidades", cidades);
+        model.addAttribute("paginaAtiva", "cidadesBanda");
         return "cidadesBanda";
     }
 
@@ -225,6 +228,7 @@ public class CidadeController {
     public String dispositivos(Model model) {
         List<Dispositivos> dispositivos = dispositivosRepository.findAll();
         model.addAttribute("dispositivos", dispositivos);
+        model.addAttribute("paginaAtiva", "dispositivos");
         return "dispositivos";
     }
 
@@ -234,6 +238,7 @@ public class CidadeController {
 
         model.addAttribute("quedas", quedaService.findQuedasNoBanco());
         model.addAttribute("cidades", cidades);
+        model.addAttribute("paginaAtiva", "cidades");
         return "cidades";
     }
 
@@ -242,6 +247,7 @@ public class CidadeController {
         DadosAlertaDTO dados = new DadosAlertaDTO();
         model.addAttribute("alertas", quedaService.PreencherDTO(dados, Year.now().getValue()));
         model.addAttribute("eventos", eventosService.pegarTodos());
+        model.addAttribute("paginaAtiva", "grafico");
         return "grafico";
     }
 
@@ -250,6 +256,7 @@ public class CidadeController {
         DadosAlertaDTO dados = new DadosAlertaDTO();
         model.addAttribute("alertas", quedaService.PreencherDTO(dados, Integer.parseInt(ano)));
         model.addAttribute("eventos", eventosService.pegarTodos());
+        model.addAttribute("paginaAtiva", "grafico");
         return "grafico";
     }
 
@@ -269,6 +276,7 @@ public class CidadeController {
         model.addAttribute("usuario", microtik.usuario);
         model.addAttribute("hosts", cidadeService.findAll());
         model.addAttribute("eventos", eventosService.pegarTodos());
+        model.addAttribute("paginaAtiva", "configuracao");
         return "configuracao";
     }
 

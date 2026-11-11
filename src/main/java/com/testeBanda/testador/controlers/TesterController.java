@@ -26,7 +26,6 @@ public class TesterController {
     public String testeBanda(@RequestBody(required = false) String idCidade) {
         if (idCidade == null)
             idCidade = "";
-
         testerService.iniciarTeste(idCidade);
         return "{\"status\": \"" + testerService.getTesteStatus() + "\"}";
     }
@@ -39,14 +38,6 @@ public class TesterController {
         dto.dataUltimoTeste = c.dataUltimoTeste;
         dto.check = c.checkTesteBanda;
         return ResponseEntity.ok(dto);
-    }
-
-    @Autowired
-    ScanService scan;
-    @GetMapping("/testarScan")
-    public String testarScan(@RequestParam(defaultValue = "") String idCidade) {
-        scan.varrerCidades();
-        return "ok";
     }
 
 }

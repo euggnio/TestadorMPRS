@@ -5,6 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 window.addEventListener("load", () => {
     const loader = document.getElementById("loader");
+    if (!loader) return;
 
     // fade out
     loader.classList.add("hidden");
@@ -216,19 +217,13 @@ function hoverHandler(event) {
     }
 }
 
-var ligarHistorico = false;
+var ligarHistorico = true;
 function mostrarHistorico(){
     let resultados = document.querySelectorAll(".background");
-    let trs = document.querySelectorAll("tr");
 
-    resultados.forEach(res =>{
+    resultados.forEach(res => {
         res.style.display = ligarHistorico ? "none" : "flex";
-
-    }
-    )
-    trs.forEach(trs =>{
-        trs.className = ligarHistorico ? "linha" : "linha";
-    })
+    });
 
     ligarHistorico = !ligarHistorico;
 }

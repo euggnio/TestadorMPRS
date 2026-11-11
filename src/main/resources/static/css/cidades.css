@@ -1,0 +1,165 @@
+/* ============================================================
+   cidades.css — Página de Unidades (cidades.html) — ESPECÍFICO
+   Carregar: topbar.css → estilo.css → cidades.css
+   Tokens, botões, tabela base e spinner estão em estilo.css.
+   Aqui só o que é desta página: barra de busca, tabela city,
+   grade de informações da unidade, calendário de quedas e
+   gráficos smoke.
+   ============================================================ */
+
+/* ── Barra de busca ── */
+#search {
+    width: 80% !important;
+
+    height: 3em
+}
+
+.page{
+    width: 90% !important;
+    max-width: 90% !important;
+}
+
+table tr td:first-child {
+    width: 5em;
+    max-width: 5em;
+}
+
+#atualizarSmoke{
+    width: 19% !important;
+}
+
+.searcher{
+    display: flex;
+    margin-bottom: 1em;
+    justify-content: space-between;
+}
+
+a{
+    color: #11bc7a;
+}
+
+
+
+#dataTable.city th,
+#dataTable.city td {
+    white-space: normal;
+    vertical-align: top;
+}
+
+/* ── Célula de informações ── */
+.conteudo-container {
+    text-align: left;
+    vertical-align: top;
+    padding: 10px 14px;
+    min-width: 200px;
+}
+
+.intra-btn {
+    display: none;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 3px 12px;
+    align-items: baseline;
+}
+
+.info-label {
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    font-size: x-small;
+    color: var(--mute);
+    white-space: nowrap;
+}
+
+.info-value {
+    font-weight: 600;
+    color: var(--ink);
+    word-break: break-all;
+}
+
+.info-value.subnet {
+    color: var(--accent);
+    letter-spacing: 0.2px;
+}
+
+.info-link {
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+    padding: 0;
+    transition: color 0.2s ease;
+}
+
+.info-link:hover {
+    color: var(--ink);
+    text-decoration: underline;
+}
+
+.ctc {
+    margin-top: 6px;
+    font-size: 0.75rem;
+    border-top: 1px solid var(--line);
+    padding-top: 5px;
+    line-height: 1.4;
+}
+
+.ctc:empty {
+    display: none;
+}
+
+/* ── Calendário de quedas ── */
+.calendarioUnidades {
+    width: 35vw;
+    height: 230px;
+    margin: auto auto 30px;
+    font-family: var(--sans);
+}
+
+.calendarioUnidades div:last-child {
+    padding: 10px 18px;
+    font: 14px / 21px var(--sans);
+}
+
+/* ── Gráficos smoke ── */
+.smokeUnidades {
+    position: relative;
+}
+
+.smokeUnidades img {
+    width: 28vw;
+    max-height: 240px;
+    object-fit: cover;
+    border-radius: 8px;
+    padding-top: 15px;
+    background-color: var(--track);
+    filter: opacity(0.4) grayscale(0.6);
+}
+
+.smokeUnidades button {
+    position: absolute;
+    top: 40%;
+    left: 40%;
+}
+
+/* ── Responsivo ── */
+@media only screen and (max-width: 720px) {
+    .searcher {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    #dataTable.city {
+        width: 100%;
+    }
+
+    .calendarioUnidades {
+        width: 80vw;
+    }
+
+    .smokeUnidades img {
+        width: 70vw;
+    }
+}
