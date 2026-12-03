@@ -232,23 +232,33 @@ public class GlpiAPI {
         return followups;
     }
 
-    public JsonNode getComputerData(String tombo){
-        String endpoint = TicketUrl.replace("Ticket","");
-        String uri = endpoint + "/search/Computer?criteria[0][field]=1&criteria[0][searchtype]=contains&criteria[0][value]=" + tombo ;
-        HttpResponse<String> response = sendHttp(uri,"", "GET", true);
-        if ( response.statusCode() == 401 ) {
+    public JsonNode getComputerData(String tombo) {
+        String endpoint = TicketUrl.replace("Ticket", "");
+        String uri = endpoint + "/search/Computer?criteria[0][field]=1&criteria[0][searchtype]=contains&criteria[0][value]=" + tombo;
+
+        HttpResponse<String> response = sendHttp(uri, "", "GET", true);
+
+        if (response.statusCode() == 401) {
             log.error("Token invalido pedindo outro token");
             getSessionToken();
-            response = sendHttp(uri,"", "GET", true);
+            response = sendHttp(uri, "", "GET", true);
         }
-        if( response.statusCode() != 200 && response.statusCode() != 206) {
+
+        if (response.statusCode() != 200 && response.statusCode() != 206) {
             log.error("Falha na captura de computer data - REQUISIÇÃO");
             return null;
         }
-        try{
+
+        try {
             JsonNode json = new ObjectMapper().readTree(response.body());
-            json = json.get("data");
-            return json.get(0);
+            JsonNode data = json.get("data");
+
+            if (data == null || !data.isArray() || data.isEmpty()) {
+                return null;
+            }
+
+            return data.get(data.size() - 1);
+
         } catch (JsonProcessingException e) {
             log.error("Falha na captura de computer data - JSON");
             throw new RuntimeException(e);

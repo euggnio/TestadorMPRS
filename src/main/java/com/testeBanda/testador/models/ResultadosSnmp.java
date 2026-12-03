@@ -64,10 +64,6 @@ public class ResultadosSnmp {
 
 
     public void ajustarPilha() {
-        System.out.println(
-                "IP: " + ip +
-                        " | Dados: " + dados.size() + "/" + maxCiclos +
-                        " | Histórico: " + dadosHistorico.size() + "/" + maxCiclosHistorico);
         if(this.dadosHistorico.size() >= maxCiclosHistorico){
             this.dadosHistorico.removeFirst();
         }

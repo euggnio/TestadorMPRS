@@ -121,12 +121,16 @@ function filterTable() {
         const bateNome = !filtro || nome.indexOf(filtro) > -1;
 
         const r = tr[i].dataset.r;
+        const bloqueado = tr[i].textContent.includes("BLOQUEADO");
+
         let bateSeg = true;
+
         if (seg === "ok") bateSeg = r === "ok";
-        else if (seg === "bad") bateSeg = r === "bad";
+        else if (seg === "bad") bateSeg = r === "bad" && !bloqueado;
 
         const mostrar = bateNome && bateSeg;
         tr[i].style.display = mostrar ? "" : "none";
+        tr[i].innerHTML.includes("BLOQUEADO")
         if (mostrar) visiveis++;
     }
 

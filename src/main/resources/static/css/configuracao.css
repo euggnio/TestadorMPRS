@@ -212,7 +212,9 @@
 .expand-section .check-field { margin-bottom: 8px; font-size: .82rem; }
 .expand-actions {
     grid-column: 1 / -1; display: flex; gap: 10px;
-    padding-top: 8px; border-top: 1px solid var(--line);
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    text-align: center;
 }
 
 .host-link-cell { display: flex; align-items: center; gap: 6px; }

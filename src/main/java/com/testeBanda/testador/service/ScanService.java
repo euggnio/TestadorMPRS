@@ -309,7 +309,17 @@ public class ScanService {
                     hostname = arp.getOrDefault(ip, "N/A");
                     if ( hostname.contains("48:7A") ) {
                         hostname = "ALCATEL VOIP";
-                    } else if ( hostname.contains("D8:B3:70") ) {
+                    }
+                    else if ( hostname.contains("D8:B3:70")
+                            || hostname.contains("04:18:D6")
+                            || hostname.contains("24:5A:4C")
+                            || hostname.contains("58:D6:1F")
+                            || hostname.contains("F4:E2:C6")
+                            || hostname.contains("74:FA:29")
+                            || hostname.contains("AC:8B:A9")
+                            || hostname.contains("78:45:58")
+                            || hostname.contains("70:A7:41")
+                    ) {
                         hostname = "Ubiquiti AP Wifi";
                     }
                 } else {

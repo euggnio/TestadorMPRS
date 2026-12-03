@@ -1,5 +1,6 @@
 package com.testeBanda.testador.models.configs;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.testeBanda.testador.models.Cidades;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Size;
@@ -14,6 +15,7 @@ public class ConfigCidades {
     @Id()
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
+    @JsonIgnore
     @OneToOne
     private Cidades cidade;
 

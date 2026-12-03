@@ -74,9 +74,6 @@ public class SnmpWanMonitor {
         List<Cidades> cidades = cidadeService.findAll();
         if(notDoSnmp){return;}
         for (Cidades cidade : cidades) {
-            System.out.println("CONFIGURAÇÕES DO MONITOR:");
-            System.out.println("maxCiclos: " + maxCiclos);
-            System.out.println("maxCiclosHistorico: " + maxCiclosHistorico);
             resultados.add(new ResultadosSnmp(cidade.getIp(),
                     cidade.getVelocidadeInteger(),
                     cidade.getSmokeID(),
@@ -183,10 +180,8 @@ public class SnmpWanMonitor {
         ResponseEvent<Address> event = snmp.send(pdu,createTarget(data.getIp()));
 
         if(event.getResponse()==null){
-
             System.out.println("Router "+data.getIp()+" TIMEOUT");
             return;
-
         }
 
         PDU response = event.getResponse();

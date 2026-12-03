@@ -14,6 +14,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 @Controller
@@ -152,5 +153,15 @@ public class QuedaController {
     @ResponseBody
     public List<Queda> testarOnline(){
         return quedaService.getQuedasFree();
+    }
+
+    @PostMapping("/quedas/cidade")
+    @ResponseBody
+    public ResponseEntity<List<Queda>> quedasDaCidade(@RequestBody Map<String, String> corpo){
+        String nome = corpo.get("nome");
+        if (nome == null || nome.isBlank()){
+            return ResponseEntity.badRequest().build();
+        }
+        return ResponseEntity.ok(quedaService.findQuedasPorCidade(nome));
     }
 }

@@ -47,17 +47,44 @@ public class CidadeService {
         return cidadesRepository.findAll();
     }
 
+    @Transactional
     public void pegarChildsNagios(Cidades cidade) {
-        JsonNode data = nagiosAPI.pegarCidadeNagios(cidade.getNagiosID());
+        Cidades c = findById(cidade.getNome());
+        //essa linha abaixo me custou 1h e 30m
+        c.getChilds().clear();
+
+        JsonNode data = nagiosAPI.pegarCidadeNagios(c.getNagiosID());
         JsonNode services = data.get("services");
-        for (JsonNode service : services) {
-            Child child = new Child();
-            child.setNome(service.asText());
-            child.setCidade(cidade);
-            child.setCategoria(CategoriaChilds.LINK);
-            cidade.childs.add(child);
+        JsonNode childs = data.get("child_hosts");
+        if(services != null) {
+            for (JsonNode service : services) {
+                Child serviceChild = new Child();
+                serviceChild.setNome(service.asText());
+                serviceChild.setCidade(c);
+                serviceChild.setCategoria(CategoriaChilds.LINK);
+                System.out.println(serviceChild.getNome());
+                c.childs.add(serviceChild);
+            }
         }
-        cidadesRepository.save(cidade);
+        else{
+            System.out.println(MarkerFactory.getMarker("WARN"));
+        }
+
+        if(childs != null) {
+            for (JsonNode child : childs) {
+                Child childHost = new Child();
+                childHost.setNome(child.asText());
+                childHost.setCidade(c);
+                childHost.setCategoria(childHost.getNome().startsWith("SW") ? CategoriaChilds.SWITCH : CategoriaChilds.AP);
+                System.out.println(childHost.getNome());
+                c.childs.add(childHost);
+            }
+        }
+        else{
+            System.out.println(cidade.getNagiosID() + " sem childs");
+        }
+
+        cidadesRepository.save(c);
     }
 
     public Cidades findById(String id) {

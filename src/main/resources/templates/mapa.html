@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Mapa de Monitoramento</title>
+
+    <link rel="stylesheet" th:href="@{/leaflet/leaflet.css}">
+
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            display: flex;
+        }
+
+        #map {
+            width: 90%;
+            height: 850px;
+            border-radius: 8px;
+        }
+
+        /* Overlay para detectar cliques fora */
+        #painel-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: transparent;
+            z-index: 9998;
+        }
+
+        #painel-overlay.aberto {
+            display: block;
+        }
+
+        /* Painel de informações */
+        .painel-host {
+            display: none;
+            position: fixed;
+            top: 100px;
+            width: 96%;
+            max-height: 70vh;
+            overflow-y: auto;
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.3);
+            z-index: 9999;
+            box-sizing: border-box;
+        }
+
+        .painel-host.aberto {
+            display: block;
+        }
+
+        /* Botão fechar */
+        .fechar-painel {
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            border: none;
+            background: none;
+            font-size: 25px;
+            cursor: pointer;
+            color: #555;
+        }
+
+        .fechar-painel:hover {
+            color: red;
+        }
+
+        /* Conteúdo da cidade */
+        .cidade-container {
+            color: #333;
+            font-size: 13px;
+        }
+
+        .cidade-container h2 {
+            font-size: 20px;
+            margin-top: 5px;
+        }
+
+        .cidade-container-header{
+            display: flex;
+            align-items: center;
+            gap: 2em;
+        }
+
+        .cidade-container h3 {
+            font-size: 15px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 7px;
+            margin-top: 20px;
+        }
+
+        .cidade-container p {
+            margin: 8px 0;
+        }
+
+        .childs-container{
+            grid-gap: 10px;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            display: grid;
+        }
+
+        .child-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: #f5f6f7;
+            border-radius: 6px;
+            border-left: 3px solid #64748b;
+        }
+
+        .cidade-tooltip {
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+<!-- exemplo de menu abaixo -->
+<div id="menu">
+    <input type="text" id="busca" placeholder="Buscar...">
+    <div class="child-container">
+        <div class="child" STYLE="background-color: red" onmouseover="abrirTooltip()" onmouseout="fecharTooltip()" onclick="abrirPainel()">
+            <span>DOWN ALVORADA - HÁ 33 HORAS</span><br>
+            <button>GLPI</button>
+            <button>PROTOCOLO</button>
+            <button>ENERGIA</button>
+        </div>
+    </div>
+</div>
+<div id="map"></div>
+
+<!-- Overlay independente do Leaflet -->
+<div id="painel-overlay">
+</div>
+
+<!-- Painel -->
+<div id="painel-host" class="painel-host">
+
+    <button
+            id="fechar-painel"
+            class="fechar-painel"
+            title="Fechar">
+        ×
+    </button>
+
+    <div id="conteudo-host">
+    </div>
+
+</div>
+
+<!-- Import Map -->
+<script type="importmap">
+    {
+        "imports": {
+            "leaflet": "/leaflet/leaflet.js"
+        }
+    }
+</script>
+
+<!-- Dados Thymeleaf -->
+<script th:inline="javascript" type="text/javascript">
+
+    const cidades = /*[[${cidades}]]*/ [];
+    const urlQuedasCidade = /*[[@{/quedas/cidade}]]*/ '/quedas/cidade';
+    console.log("Cidades recebidas:", cidades);
+
+</script>
+
+<!-- Leaflet -->
+<script type="module" th:src="@{/leaflet/mapa.js}"></script>
+
+</body>
+</html>

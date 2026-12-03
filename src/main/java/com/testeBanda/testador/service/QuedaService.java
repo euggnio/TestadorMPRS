@@ -154,6 +154,17 @@ public class QuedaService {
         return todasQuedas;
     }
 
+    public List<Queda> findQuedasPorCidade(String nomeCidade) {
+        Cidades cidade = cidadeService.findByIdOptional(nomeCidade).orElse(null);
+        String nagiosId = cidade != null ? cidade.getNagiosID() : null;
+
+        return quedaRepository.findAll().stream()
+                .filter(q -> Calculos.nomesIguais(nomeCidade, q.getNomeCidade())
+                        || (nagiosId != null && Calculos.nomesIguais(nagiosId, q.getNomeCidade())))
+                .sorted(Comparator.comparing(Queda::getData).reversed())
+                .collect(Collectors.toList());
+    }
+
     public List<Queda> findQuedasDoDiaAtual(LocalDate data){
         List<Queda> todasQuedas = findQuedasNoBanco();
         List<Queda> atuais = quedaUtils.listaQuedasEmAndamento(todasQuedas);

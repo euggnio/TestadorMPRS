@@ -45,9 +45,9 @@ public class SnmpSwitches {
 
 
 
-    private CommunityTarget<Address> createTarget(String ip){
+    private CommunityTarget<Address> createTarget(String ip, String community) {
         CommunityTarget<Address> target = new CommunityTarget<>();
-        target.setCommunity(new OctetString("public"));
+        target.setCommunity(new OctetString(community));
         target.setAddress(GenericAddress.parse("udp:"+ip+"/161"));
         target.setTimeout(6000);
         target.setRetries(3);
@@ -96,26 +96,49 @@ public class SnmpSwitches {
             List<Variable> portOutErrors = makeRequestPorts(ip,IF_OUT_ERRORS, info.getIfNumber());
             List<Variable> portOutDiscards = makeRequestPorts(ip,IF_OUT_DISCARDS, info.getIfNumber());
 
-//            System.out.println(portOutOctets);
+            for (int i = 0; i < portStatusList.size(); i++) {
 
-            for(int i = 0; i < portStatusList.size(); i++){
-                int status = portStatusList.get(i) != null ? portStatusList.get(i).toInt() : -1;
-                int speed  = portSpeedList.get(i) != null ? portSpeedList.get(i).toInt() : -1;
-                String descr = portDescrList.get(i) != null ? portDescrList.get(i).toString() :"[Error]";
+                int status = portStatusList.get(i) != null
+                        ? portStatusList.get(i).toInt() : -1;
+                int speed = i < portSpeedList.size() && portSpeedList.get(i) != null
+                        ? portSpeedList.get(i).toInt() : -1;
 
-                long inOctets    = portInOctets.get(i)   != null ? portInOctets.get(i).toLong()   : -1;
-                long inErrors    = portInErrors.get(i)   != null ? portInErrors.get(i).toLong()   : -1;
-                long inDiscards  = portInDiscards.get(i) != null ? portInDiscards.get(i).toLong() : -1;
+                String descr = i < portDescrList.size() && portDescrList.get(i) != null
+                        ? portDescrList.get(i).toString() : "[Error]";
 
-                long outOctets   = portOutOctets.get(i)  != null ? portOutOctets.get(i).toLong()  : -1;
-                long outErrors   = portOutErrors.get(i)  != null ? portOutErrors.get(i).toLong()  : -1;
-                long outDiscards = portOutDiscards.get(i)!= null ? portOutDiscards.get(i).toLong(): -1;
+                long inOctets = i < portInOctets.size() && portInOctets.get(i) != null
+                        ? portInOctets.get(i).toLong() : -1;
 
-                SwitchStatus.Port port = new SwitchStatus.Port(i+1, descr, status, speed, inOctets, inErrors, inDiscards, outOctets, outErrors, outDiscards);
+                long inErrors = i < portInErrors.size() && portInErrors.get(i) != null
+                        ? portInErrors.get(i).toLong() : -1;
+
+                long inDiscards = i < portInDiscards.size() && portInDiscards.get(i) != null
+                        ? portInDiscards.get(i).toLong() : -1;
+
+                long outOctets = i < portOutOctets.size() && portOutOctets.get(i) != null
+                        ? portOutOctets.get(i).toLong() : -1;
+
+                long outErrors = i < portOutErrors.size() && portOutErrors.get(i) != null
+                        ? portOutErrors.get(i).toLong() : -1;
+
+                long outDiscards = i < portOutDiscards.size() && portOutDiscards.get(i) != null
+                        ? portOutDiscards.get(i).toLong() : -1;
+
+                SwitchStatus.Port port = new SwitchStatus.Port(
+                        i + 1,
+                        descr,
+                        status,
+                        speed,
+                        inOctets,
+                        inErrors,
+                        inDiscards,
+                        outOctets,
+                        outErrors,
+                        outDiscards
+                );
 
                 info.interfaces.add(port);
             }
-
             close();
         } catch (Exception e) {
             throw new RuntimeException(e);
@@ -123,6 +146,7 @@ public class SnmpSwitches {
 
         return info;
     }
+
 
     private int getCPU(String ip){
         final String cisco_OID = "1.3.6.1.4.1.9.9.109.1.1.1.1.6.1";
@@ -165,11 +189,12 @@ public class SnmpSwitches {
 
     private List<Variable> makeRequestPorts(String ip, OID oid_raiz, int ifNumber) throws Exception{
         TreeUtils treeUtils = new TreeUtils(snmp, new DefaultPDUFactory());
-        List<TreeEvent> events = treeUtils.getSubtree(createTarget(ip), oid_raiz);
+        List<TreeEvent> events = treeUtils.getSubtree(createTarget(ip,"moc3pgj"), oid_raiz);
 
         List<Variable> results = new ArrayList<>();
 
         if (events != null) {
+
             for (TreeEvent event : events) {
                 if (event.isError()) {
                     System.err.println("Error: " + event.getErrorMessage());
@@ -195,11 +220,10 @@ public class SnmpSwitches {
         pdu.add(new VariableBinding(oid));
 
         pdu.setType(PDU.GET);
-        ResponseEvent<Address> event = snmp.send(pdu,createTarget(ip));
+        ResponseEvent<Address> event = snmp.send(pdu,createTarget(ip,"moc3pgj"));
 
         if(event.getResponse()==null){
             System.out.println("Switch " + ip + " TIMEOUT");
-
             throw new Exception("error");
         }
 

@@ -9,6 +9,7 @@
     <link rel="stylesheet" type="text/css" th:href="@{/css/configuracao.css}">
     <script th:src="@{/javascript.js}"></script>
     <script th:src="@{/fragmentosjs/info.js}"></script>
+
     <link rel="icon" type="image/x-icon" href="/imagens/favicon.ico">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -197,8 +198,24 @@
                             </td>
                             <td class="actions-cell">
                                 <div class="row-actions">
-                                    <button type="button" class="btn btn-ghost btn-sm" th:attr="data-nome=${host.nome}" onclick="toggleExpand(this)">Editar</button>
-                                    <button type="button" class="btn btn-danger btn-sm" th:attr="data-nome=${host.nome}" onclick="apagarHost(this.dataset.nome)">Apagar</button>
+                                    <button type="button" class="btn btn-ghost btn-sm"
+                                            th:id="${host.nome} + '-buttonEditar'"
+                                            th:attr="data-nome=${host.nome}"
+                                            onclick="toggleExpand(this, 'editar')">
+                                        Editar
+                                    </button>
+
+                                    <button type="button" class="btn btn-danger btn-sm"
+                                            th:attr="data-nome=${host.nome}"
+                                            onclick="apagarHost(this.dataset.nome)">
+                                        Apagar
+                                    </button>
+
+                                    <button type="button" class="btn btn-ok btn-sm"
+                                            th:attr="data-ip=${host.ip},data-nome=${host.nome}"
+                                            onclick="getSnmp(this.dataset.ip); toggleExpand(this, 'snmp')">
+                                        SNMP
+                                    </button>
                                 </div>
                             </td>
                         </tr>
@@ -276,7 +293,10 @@
                                             <input type="number" name="config.interfaceLanID" th:value="${host.config.getInterfaceLanID()}">
                                         </div>
                                     </div>
+                                    <link rel="stylesheet" type="text/css" th:href="@{/css/switchStatus.css}">
 
+                                    <div class="expand-actions" th:id="${host.ip+'status'}">
+                                    </div>
                                     <div class="expand-actions">
                                         <button type="submit" class="btn btn-save btn-sm">Salvar</button>
                                         <button type="button" class="btn btn-cancel-edit btn-sm" th:attr="data-nome=${host.nome}" onclick="fecharExpand(this)">Cancelar</button>
@@ -363,7 +383,7 @@
             </div>
         </div>
     </section>
-
+    <script th:src="@{/fragmentosjs/switchStatus.js}"></script>
 </div>
 <script>
     var editAtualHost = '';
@@ -387,26 +407,36 @@
         document.getElementById(id).classList.toggle('open');
     }
 
-    function toggleExpand(btn) {
+    function toggleExpand(btn, origem) {
         var nome = btn.dataset.nome;
+        var buttonEditar = document.getElementById(nome + "-buttonEditar");
         var row = document.getElementById('row-' + nome);
         var expand = document.getElementById('expand-' + nome);
         var aberto = expand.classList.contains('aberto');
 
+        if (origem === 'snmp') {
+            if (aberto) return;
+        } else {
+            if (aberto) {
+                expand.classList.remove('aberto');
+                row.classList.remove('editando');
+                buttonEditar.textContent = 'Editar';
+                return;
+            }
+        }
         document.querySelectorAll('.expand-row.aberto').forEach(function(r) {
             r.classList.remove('aberto');
         });
         document.querySelectorAll('.host-row.editando').forEach(function(r) {
             r.classList.remove('editando');
         });
+        document.querySelectorAll('[id$="-buttonEditar"]').forEach(function(b) {
+            b.textContent = 'Editar';
+        });
 
-        if (!aberto) {
-            expand.classList.add('aberto');
-            row.classList.add('editando');
-            btn.textContent = '▼ Fechar';
-        } else {
-            btn.textContent = 'Editar';
-        }
+        expand.classList.add('aberto');
+        row.classList.add('editando');
+        buttonEditar.textContent = '▼ Fechar';
     }
 
     function fecharExpand(btn) {
@@ -417,6 +447,54 @@
         row.classList.remove('editando');
         var editBtn = row.querySelector('.btn-ghost');
         if (editBtn) editBtn.textContent = 'Editar';
+    }
+
+    function getSnmp(ip){
+        fetch(`/snmpSwitch/${ip}`,{
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+            }).then(response => response.json())
+        .then(data => {
+            console.log(data);
+            montaStatus(data, ip)
+        });
+    }
+
+    function montaStatus(roteador,ip){
+        const conteudo = document.getElementById(ip+'status');
+        conteudo.replaceChildren()
+
+        const portsDisplay = document.createElement('div');
+        portsDisplay.classList.add("portsDisplay")
+
+        const portsInfo = document.createElement('div');
+        portsInfo.id = "portsInfo"
+
+        if (roteador.interfaces.length > 30) {
+            portsDisplay.classList.add("switch48")
+        }
+
+        roteador.interfaces.forEach(i => {
+            let port = document.createElement('div');
+            port.classList.add("port")
+            i.status == 1 ? port.classList.add("port-up") : true
+
+            let portCard = document.createElement('div');
+            portCard.classList.add("port-card")
+            portCard.append(makeTable(i, "card-table"))
+
+            port.innerText = i.index
+
+            portsDisplay.append(port)
+            port.append(portCard)
+        })
+
+        conteudo.append(portsInfo)
+        conteudo.append(portsDisplay)
+        conteudo.append(makeTable(roteador, "info-table"))
+
     }
 
     function apagarHost(nome) {

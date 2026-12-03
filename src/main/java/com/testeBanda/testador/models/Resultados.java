@@ -1,6 +1,7 @@
 package com.testeBanda.testador.models;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -17,6 +18,7 @@ public class Resultados {
     private int id;
     private LocalDateTime dataTeste;
     private String resultado;
+    @JsonIgnore
     @ManyToOne
     private Cidades cidade;
 

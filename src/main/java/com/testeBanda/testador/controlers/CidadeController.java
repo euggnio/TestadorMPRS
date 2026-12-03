@@ -49,7 +49,24 @@ public class CidadeController {
         this.nagiosSshService = nagiosSshService;
         this.eventosService = eventosService;
     }
+//
+    @GetMapping("/mapa")
+    public String mapa(Model model) {
+        List<Cidades> cidades = cidadeService.findAll();
+        model.addAttribute("cidades", cidades);
+        return "mapa";
+    }
 
+    @GetMapping("/atualizarChilds")
+    @ResponseBody
+    public String atualizarChilds(Model model) {
+        List<Cidades> cidades = cidadeService.findAll();
+        for (Cidades c : cidades) {
+            cidadeService.pegarChildsNagios(c);
+        }
+        return "sucesso";
+    }
+//
 
 
     @GetMapping("/unidade/{city}")

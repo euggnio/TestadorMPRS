@@ -1,3 +1,4 @@
+
 package com.testeBanda.testador.service;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -7,7 +8,6 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -26,10 +26,17 @@ public class NagiosSshService {
     @Value("${nagios.script.add-link:/usr/local/bin/add_host.sh}")
     private String script;
 
-    public Resultado cadastrarLinkPrimario(String hostPai,
-                                           String nomeLink,
-                                           String ip)
-           {
+    public Resultado cadastrarLinkPrimario(
+            String hostPai,
+            String nomeLink,
+            String ip) {
+
+        nomeLink = "Ubitiqui";
+        // Protege os argumentos para execução no shell remoto
+        String comandoRemoto = "sudo -n " + escapar(script) + " "
+                + escapar(hostPai) + " "
+                + escapar(nomeLink) + " "
+                + escapar(ip);
 
         ProcessBuilder pb = new ProcessBuilder(
                 "ssh",
@@ -37,49 +44,61 @@ public class NagiosSshService {
                 "-o", "BatchMode=yes",
                 "-o", "StrictHostKeyChecking=no",
                 user + "@" + host,
-                "sudo",
-                script,
-                hostPai,
-                nomeLink,
-                ip
+                comandoRemoto
         );
 
         pb.redirectErrorStream(true);
 
-               Process process = null;
-               try {
-                   process = pb.start();
-               } catch (IOException e) {
-                   throw new RuntimeException(e);
-               }
+        Process process;
 
-               String saida;
+        try {
+            process = pb.start();
 
-        try (BufferedReader br = new BufferedReader(
-                new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
+            // Aguarda no máximo 60 segundos pela execução
+            boolean terminou = process.waitFor(60, TimeUnit.SECONDS);
 
-            saida = br.lines().collect(Collectors.joining("\n"));
+            if (!terminou) {
+                process.destroyForcibly();
+                return new Resultado(
+                        false,
+                        -1,
+                        "Timeout aguardando resposta do Nagios."
+                );
+            }
+
+            String saida;
+
+            try (BufferedReader br = new BufferedReader(
+                    new InputStreamReader(
+                            process.getInputStream(),
+                            StandardCharsets.UTF_8))) {
+
+                saida = br.lines()
+                        .collect(Collectors.joining("\n"));
+            }
+
+            int exitCode = process.exitValue();
+
+            return new Resultado(
+                    exitCode == 0,
+                    exitCode,
+                    saida
+            );
+
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            return new Resultado(false, -1,
+                    "Erro ao iniciar SSH: " + e.getMessage());
+
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+
+            return new Resultado(false, -1,
+                    "Execução SSH interrompida.");
         }
+    }
 
-               boolean terminou = false;
-               try {
-                   terminou = process.waitFor(60, TimeUnit.SECONDS);
-               } catch (InterruptedException e) {
-                   throw new RuntimeException(e);
-               }
-
-               if (!terminou) {
-            process.destroyForcibly();
-            return new Resultado(false, -1, "Timeout aguardando resposta do Nagios.");
-        }
-
-        return new Resultado(
-                process.exitValue() == 0,
-                process.exitValue(),
-                saida
-        );
+    private String escapar(String valor) {
+        return "'" + valor.replace("'", "'\\''") + "'";
     }
 
     public record Resultado(
